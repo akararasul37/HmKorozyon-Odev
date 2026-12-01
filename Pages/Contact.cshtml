@@ -1,0 +1,85 @@
+@page
+@* İletişim sayfası: Firma iletişim bilgilerini, haritayı ve spam korumalı (honeypot, reCAPTCHA vb.) iletişim formunu barındırır. *@
+@model HmKorozyon.Pages.ContactModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title" data-aos="fade-up">
+            <h2 data-lang="nav-contact">İLETİŞİM</h2>
+        </div>
+        <div class="row">
+            <div class="col-md-6" data-aos="fade-right">
+                <!-- Contact Info -->
+                <div class="contact-info-box" style="margin-bottom: 30px;">
+                    <h3 data-lang="contact-title" style="margin-bottom: 20px;">Bize Ulaşın</h3>
+                    <p><i class="fas fa-map-marker-alt" style="color: var(--secondary-color); margin-right: 10px;"></i> <span data-lang="contact-address">İstanbul, Türkiye</span></p>
+                    <p><i class="fas fa-phone" style="color: var(--secondary-color); margin-right: 10px;"></i> +90 212 613 01 52 (pbx)</p>
+                    <p><i class="fas fa-envelope" style="color: var(--secondary-color); margin-right: 10px;"></i> @(ViewData["GlobalEmail"] ?? "info@hmkorozyon.com")</p>
+                    
+                    <!-- Google Map -->
+                    <div style="margin-top: 20px; border-radius: 10px; overflow: hidden;">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d24074.5105200984!2d28.924152999999997!3d41.040266!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14caba738b8edb21%3A0x8aa55a55858fedf9!2zSE0gS09ST1pZT04gS0FUT0TEsEsgS09SVU1BIE3DnEguTcOcxZ4uT1RPLlNBTi52ZSBUxLBDLkxURC7FnlTEsA!5e0!3m2!1str!2str!4v1769900986942!5m2!1str!2str" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6" data-aos="fade-left" data-aos-delay="100">
+                 <!-- Contact Form -->
+                 @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                 {
+                     <div class="alert alert-success">@Model.SuccessMessage</div>
+                 }
+                 @if (!ViewData.ModelState.IsValid)
+                 {
+                     <div class="alert alert-danger">
+                         @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+                     </div>
+                 }
+                 
+                 <form method="post">
+                     <div class="mb-3">
+                         <label class="form-label" data-lang="contact-name">Adınız Soyadınız</label>
+                         <input type="text" class="form-control" asp-for="Name" required>
+                     </div>
+                     <div class="mb-3">
+                         <label class="form-label" data-lang="contact-email">E-posta Adresiniz</label>
+                         <input type="email" class="form-control" asp-for="Email" required>
+                     </div>
+                     <div class="mb-3">
+                         <label class="form-label" data-lang="contact-phone">Telefon Numaranız</label>
+                         <input type="tel" class="form-control" asp-for="Phone">
+                     </div>
+                     <div class="mb-3">
+                         <label class="form-label" data-lang="contact-subject">Konu</label>
+                         <input type="text" class="form-control" asp-for="Subject">
+                     </div>
+                     <div class="mb-3">
+                         <label class="form-label" data-lang="contact-message">Mesajınız</label>
+                         <textarea class="form-control" rows="4" asp-for="Message" required></textarea>
+                     </div>
+                     <!-- Gelişmiş Honeypot Tuzak Alanları (Gerçek kullanıcılar görmez, botlar doldurur) -->
+                     <div style="position: absolute; left: -9999px; top: -9999px; opacity: 0; width: 0; height: 0; overflow: hidden; pointer-events: none;" aria-hidden="true">
+                         <input type="text" name="b_check_field" tabindex="-1" autocomplete="new-password" />
+                         <input type="text" name="hp_company_title" tabindex="-1" autocomplete="new-password" />
+                     </div>
+                     <!-- Zaman ve imza koruma belirteci -->
+                     <input type="hidden" name="FormSecurityToken" value="@Model.SecurityToken" />
+
+                     <div class="mb-3">
+                         <div class="g-recaptcha" data-sitekey="@Configuration["Recaptcha:SiteKey"]"></div>
+                     </div>
+                     <button type="submit" class="c-btn c-btn-primary" data-lang="contact-send">Gönder</button>
+                 </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+}

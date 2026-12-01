@@ -1,0 +1,84 @@
+@page
+@* Admin Galeri Yönetimi sayfası: Galeri görsellerinin yüklenmesi, sıralanması ve silinmesini sağlar. *@
+@model HmKorozyon.Pages.Admin.GalleryModel
+@{
+    ViewData["Title"] = "Galeri Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>@ViewData["Title"]</h2>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <!-- Yeni Resim Ekleme Formu -->
+    <div class="col-md-4 mb-4">
+        <div class="admin-card h-100">
+            <h5 class="mb-3">Yeni Görsel Ekle</h5>
+            <form method="post" asp-page-handler="Add" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label">Başlık (Opsiyonel)</label>
+                    <input type="text" asp-for="NewItem.Title" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">İngilizce Başlık (Opsiyonel)</label>
+                    <input type="text" asp-for="NewItem.Title_EN" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Görsel Seçin</label>
+                    <input type="file" name="ImageFile" class="form-control" accept="image/*" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-upload"></i> Yükle</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mevcut Resimler -->
+    <div class="col-md-8 mb-4">
+        <div class="admin-card h-100">
+            <h5 class="mb-3">Mevcut Görseller</h5>
+            <div class="row g-3">
+                @foreach (var item in Model.GalleryItems.OrderByDescending(x => x.CreatedAt))
+                {
+                    <div class="col-sm-6 col-md-4">
+                        <div class="card h-100 position-relative">
+                            <img src="@item.ImagePath" class="card-img-top" alt="@item.Title" style="height: 150px; object-fit: cover;">
+                            <div class="card-body p-2">
+                                <small class="d-block text-truncate fw-bold">@(string.IsNullOrEmpty(item.Title) ? "İsimsiz Görsel" : item.Title)</small>
+                                <small class="text-muted">@item.CreatedAt.ToString("dd.MM.yyyy")</small>
+                            </div>
+                            <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Bu görseli silmek istediğinize emin misiniz?');" class="position-absolute top-0 end-0 m-1">
+                                <input type="hidden" name="DeleteId" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger rounded-circle" style="width: 30px; height: 30px; padding: 0; line-height: 1;" title="Sil">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                @if (!Model.GalleryItems.Any())
+                {
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fas fa-images fa-3x mb-3"></i>
+                        <p>Henüz galeriye görsel eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

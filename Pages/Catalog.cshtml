@@ -1,0 +1,35 @@
+@page
+@* E-Katalog sayfası: Firmanın ürün ve hizmet kataloğunu PDF olarak gösterir ve indirme imkanı sunar (wwwroot/data/documents.json). *@
+@attribute [Microsoft.AspNetCore.Mvc.ResponseCache(NoStore = true, Location = Microsoft.AspNetCore.Mvc.ResponseCacheLocation.None)]
+@inject IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "E-Katalog";
+    var pdf = AboutDocumentsData.Load(Env.WebRootPath).GetPdfPaths("catalog");
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="menu-catalog">E-KATALOG</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-12 text-center">
+                <p class="lead mb-4" data-lang="catalog-desc">Ürün ve hizmet kataloğumuzu inceleyebilirsiniz.</p>
+
+                <div data-pdf-tr="@pdf.Tr" data-pdf-en="@pdf.En">
+                    <div hidden class="ratio ratio-16x9" style="min-height: 800px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                        <iframe data-pdf-preview title="E-Katalog" data-lang="menu-catalog"
+                                style="width: 100%; height: 100%;" allowfullscreen></iframe>
+                    </div>
+                    <div class="mt-4">
+                        <a data-pdf-download href="@pdf.Tr" target="_blank" rel="noopener" class="c-btn c-btn-primary">
+                            <i class="fas fa-download"></i> <span data-lang="btn-download-catalog">Kataloğu İndir (PDF)</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

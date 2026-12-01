@@ -1,0 +1,272 @@
+@page
+@* Hizmetlerimiz sayfası: Firmanın sunduğu mühendislik, ölçüm, projelendirme ve uygulama hizmetlerini listeler (wwwroot/data/services.json). *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Hizmetlerimiz";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section id="services" class="section-padding premium-services-bg">
+    <div class="container">
+        <div class="section-title text-center mb-5">
+            <h2 data-lang="service-intro-title">HİZMETLERİMİZ</h2>
+            <p class="lead text-center mb-5" style="max-width: 800px; margin: 0 auto; color: var(--text-color);" data-lang="service-intro-desc">Firmamız ağırlıklı olarak Katodik Koruma konusunda Etüd – Proje, Malzeme temini, Montaj ve Devreye alma işlerini gerçekleştirmektedir.<br>Konumuzla ilgili alanlarımız aşağıdadır.</p>
+        </div>
+        
+        <div class="premium-services-grid">
+            <!-- Card 1: Boru Hatları -->
+            <div class="p-service-card" style="--accent-color: #b34d31;">
+                <div class="card-glass"></div>
+                <div class="p-service-icon">
+                    <i class="fas fa-network-wired"></i>
+                </div>
+                <div class="p-service-content">
+                    <h3 data-lang="service-card-1-title">Boru Hatları</h3>
+                    <p data-lang="service-card-1-desc">Enerji ve su iletim hatları için ileri seviye korozyon kontrolü ve koruma çözümleri.</p>
+                    <ul class="p-service-list">
+                        <li><a href="/Hizmet/underwater-pipelines"><i class="fas fa-check"></i> <span data-lang="service-card-1-link-1">Su Altı Boru Hatları</span></a></li>
+                        <li><a href="/Hizmet/underground-pipelines"><i class="fas fa-check"></i> <span data-lang="service-card-1-link-2">Toprak Altı Boru Hatları</span></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 2: Deniz Yapıları -->
+            <div class="p-service-card" style="--accent-color: #3182b3;">
+                <div class="card-glass"></div>
+                <div class="p-service-icon">
+                    <i class="fas fa-ship"></i>
+                </div>
+                <div class="p-service-content">
+                    <h3 data-lang="service-card-2-title">Deniz Yapıları</h3>
+                    <p data-lang="service-card-2-desc">Liman, platform ve gemiler için zorlu deniz koşullarına dayanıklı katodik koruma sistemleri.</p>
+                    <ul class="p-service-list">
+                        <li><a href="/Hizmet/jetty-and-docks"><i class="fas fa-check"></i> <span data-lang="service-card-2-link-1">İskele ve Rıhtımlar</span></a></li>
+                        <li><a href="/Hizmet/offshore-platforms"><i class="fas fa-check"></i> <span data-lang="service-card-2-link-2">Offshore Platformlar</span></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 3: Etüt ve Projelendirme -->
+            <div class="p-service-card" style="--accent-color: #5ab331;">
+                <div class="card-glass"></div>
+                <div class="p-service-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="p-service-content">
+                    <h3 data-lang="service-card-3-title">Mühendislik & Etüt</h3>
+                    <p data-lang="service-card-3-desc">Hassas saha ölçümleri, korozyon analizleri ve uluslararası standartlarda proje tasarımı.</p>
+                    <ul class="p-service-list">
+                        <li><a href="/Hizmet/acvg-dcvg-cips"><i class="fas fa-check"></i> <span data-lang="service-card-3-link-1">ACVG-DCVG-CIPS Survey</span></a></li>
+                        <li><a href="/Hizmet/cathodic-protection-measurements"><i class="fas fa-check"></i> <span data-lang="service-card-3-link-2">Katodik Koruma Ölçümleri</span></a></li>
+                        <li><a href="/Hizmet/grounding-measurements"><i class="fas fa-check"></i> <span data-lang="service-card-3-link-3">Topraklama Ölçüleri</span></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 4: Tank Çiftlikleri -->
+            <div class="p-service-card" style="--accent-color: #f1c40f;">
+                <div class="card-glass"></div>
+                <div class="p-service-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="p-service-content">
+                    <h3 data-lang="service-card-4-title">Tank Çiftlikleri</h3>
+                    <p data-lang="service-card-4-desc">Depolama tanklarının iç ve dış yüzeyleri için uzun ömürlü korozyon önleyici sistemler.</p>
+                    <ul class="p-service-list">
+                        <li><a href="/Hizmet/underground-tanks"><i class="fas fa-check"></i> <span data-lang="service-card-4-link-1">Yer Altı Depolama Tankları</span></a></li>
+                        <li><a href="/Hizmet/aboveground-tanks"><i class="fas fa-check"></i> <span data-lang="service-card-4-link-2">Yer Üstü Tank Parkları</span></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- High-End Seminar CTA -->
+        <div class="premium-cta-section">
+            <div class="cta-card">
+                <div class="cta-overlay"></div>
+                <div class="cta-content">
+                    <div class="cta-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="cta-info">
+                        <h3 data-lang="service-cta-title">Katodik Koruma Seminerleri</h3>
+                        <p data-lang="service-cta-desc">Sektörel gelişim ve teknik uzmanlık için profesyonel eğitim ve sertifikasyon programlarımıza katılın.</p>
+                    </div>
+                    <div class="cta-action">
+                        <button class="c-btn c-btn-outline-white" onclick="location.href='/Seminars'" data-lang="service-cta-btn">BAŞVURU YAP <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .premium-services-bg {
+                background: var(--bg-services, linear-gradient(180deg, rgba(248, 249, 250, 0) 0%, #f1f4f8 100%));
+                position: relative;
+            }
+
+            .premium-services-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 30px;
+                margin-top: 50px;
+            }
+
+            /* Premium Card Styling */
+            .p-service-card {
+                position: relative;
+                background: white;
+                border-radius: 24px;
+                padding: 40px 30px;
+                transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+                overflow: hidden;
+                border: 1px solid rgba(0,0,0,0.05);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+                z-index: 1;
+            }
+
+            .card-glass {
+                position: absolute;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background: radial-gradient(circle at top right, var(--accent-color), transparent 70%);
+                opacity: 0.03;
+                z-index: -1;
+                transition: opacity 0.5s ease;
+            }
+
+            .p-service-icon {
+                width: 70px;
+                height: 70px;
+                background: rgba(26, 39, 54, 0.05);
+                border-radius: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2rem;
+                color: var(--accent-color);
+                margin-bottom: 25px;
+                transition: all 0.5s ease;
+            }
+
+            .p-service-content h3 {
+                font-size: 1.4rem;
+                font-weight: 800;
+                margin-bottom: 15px;
+                color: var(--card-title-color, #1a2736);
+            }
+
+            .p-service-content p {
+                font-size: 0.95rem;
+                color: #6c757d;
+                line-height: 1.6;
+                margin-bottom: 20px;
+            }
+
+            .p-service-list {
+                list-style: none;
+                padding: 0;
+            }
+
+            .p-service-list li {
+                font-size: 0.9rem;
+                color: #1a2736;
+                font-weight: 600;
+                margin-bottom: 10px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .p-service-list li i {
+                color: var(--accent-color);
+                font-size: 0.8rem;
+            }
+
+            /* Hover states */
+            .p-service-card:hover {
+                transform: translateY(-15px);
+                box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+                border-color: var(--accent-color);
+            }
+
+            .p-service-card:hover .card-glass {
+                opacity: 0.1;
+            }
+
+            .p-service-card:hover .p-service-icon {
+                background: var(--accent-color);
+                color: white;
+                transform: scale(1.1) rotate(5deg);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            }
+
+            /* CTA Section Styling */
+            .premium-cta-section {
+                margin-top: 80px;
+            }
+
+            .cta-card {
+                position: relative;
+                background: #1a2736;
+                border-radius: 30px;
+                padding: 50px;
+                overflow: hidden;
+                box-shadow: 0 20px 60px rgba(26, 39, 54, 0.3);
+            }
+
+            .cta-overlay {
+                position: absolute;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background: url('/images/pattern.png'); /* If available, else subtle gradient */
+                background: linear-gradient(135deg, #1a2736 0%, #2c3e50 100%);
+                opacity: 0.9;
+            }
+
+            .cta-content {
+                position: relative;
+                z-index: 2;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 40px;
+            }
+
+            .cta-icon {
+                font-size: 4rem;
+                color: #f1c40f;
+                filter: drop-shadow(0 0 15px rgba(241, 196, 15, 0.3));
+            }
+
+            .cta-info {
+                flex-grow: 1;
+            }
+
+            .cta-info h3 {
+                color: white;
+                font-size: 2rem;
+                font-weight: 800;
+                margin-bottom: 10px;
+            }
+
+            .cta-info p {
+                color: rgba(255,255,255,0.7);
+                font-size: 1.1rem;
+                margin: 0;
+            }
+
+            /* Responsive */
+            @@media (max-width: 992px) {
+                .cta-content { flex-direction: column; text-align: center; }
+                .p-service-card { padding: 30px; }
+            }
+
+            [data-theme="dark"] .p-service-card { background: var(--bg-card); border-color: var(--border-color); }
+            [data-theme="dark"] .p-service-content h3 { color: var(--card-title-color, white); }
+            [data-theme="dark"] .p-service-content p { color: #adb5bd; }
+            [data-theme="dark"] .p-service-list li { color: #e9ecef; }
+            [data-theme="dark"] .premium-services-bg { background: var(--bg-services); }
+        </style>
+    </div>
+</section>
+

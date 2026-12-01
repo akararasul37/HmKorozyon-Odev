@@ -1,0 +1,492 @@
+@* Ziyaretçi sitesi ana şablonu (Layout): Tüm genel sayfaların ortak üst menüsünü, altbilgisini (footer), dil değişimini ve stil/script dosyalarını içerir. *@
+@using System.Text.Json
+@using HmKorozyon.Pages.Admin
+@inject IWebHostEnvironment Env
+@using HmKorozyon.Models
+<!DOCTYPE html>
+<html lang="tr">
+@{
+    var webRoot = Env.WebRootPath ?? System.IO.Path.Combine(Env.ContentRootPath, "wwwroot");
+    var productsPath = System.IO.Path.Combine(webRoot, "data", "products.json");
+    var categoriesPath = System.IO.Path.Combine(webRoot, "data", "categories.json");
+    
+    var allProductsForMenu = new List<ProductItem>();
+    if (System.IO.File.Exists(productsPath))
+    {
+        var productsJson = System.IO.File.ReadAllText(productsPath);
+        allProductsForMenu = JsonSerializer.Deserialize<List<ProductItem>>(productsJson) ?? new List<ProductItem>();
+    }
+
+    var allCategoriesForMenu = new List<CategoryItem>();
+    if (System.IO.File.Exists(categoriesPath))
+    {
+        var categoriesJson = System.IO.File.ReadAllText(categoriesPath);
+        allCategoriesForMenu = JsonSerializer.Deserialize<List<CategoryItem>>(categoriesJson) ?? new List<CategoryItem>();
+    }
+
+    var servicesPath = System.IO.Path.Combine(webRoot, "data", "services.json");
+    var serviceCategoriesPath = System.IO.Path.Combine(webRoot, "data", "service_categories.json");
+    
+    var allServicesForMenu = new List<ServiceItem>();
+    if (System.IO.File.Exists(servicesPath))
+    {
+        var servicesJson = System.IO.File.ReadAllText(servicesPath);
+        allServicesForMenu = JsonSerializer.Deserialize<List<ServiceItem>>(servicesJson) ?? new List<ServiceItem>();
+    }
+
+    var allServiceCategoriesForMenu = new List<ServiceCategoryItem>();
+    if (System.IO.File.Exists(serviceCategoriesPath))
+    {
+        var serviceCategoriesJson = System.IO.File.ReadAllText(serviceCategoriesPath);
+        allServiceCategoriesForMenu = JsonSerializer.Deserialize<List<ServiceCategoryItem>>(serviceCategoriesJson) ?? new List<ServiceCategoryItem>();
+    }
+}
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" data-lang="meta-description" content="HM Korozyon - Denizcilik ve Sanayi Sektöründe Güvenilir Çözüm Ortağınız. Katodik koruma, endüstriyel boya, mühendislik ve müşavirlik hizmetleri.">
+    <meta name="keywords" data-lang="meta-keywords" content="korozyon, katodik koruma, endüstriyel boya, gemi boya, paslanmaz çelik, korozyon mühendisliği, istanbul korozyon">
+    <meta name="author" content="HmKorozyon">
+    <title>@ViewData["Title"] - HmKorozyon</title>
+    <link rel="icon" type="image/png" href="~/images/logo.png" />
+    <link rel="apple-touch-icon" href="~/images/logo.png" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    
+    @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+    @Html.Raw(HmKorozyon.Helpers.ThemeHelper.GetThemeCssVariables(Env.WebRootPath ?? System.IO.Path.Combine(Env.ContentRootPath, "wwwroot")))
+
+    <style>
+        .mega-menu-column { position: relative; z-index: 1; }
+        .mega-menu-column:hover { z-index: 100; }
+        .dropdown-submenu { position: relative; }
+        .dropdown-submenu:hover .submenu-flyout { display: block !important; }
+        .submenu-flyout {
+            display: none;
+            position: absolute;
+            left: 100%;
+            top: -10px;
+            background: var(--bg-color, #ffffff);
+            border: 1px solid rgba(0,0,0,0.05);
+            min-width: 220px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+        .submenu-flyout li {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .submenu-flyout li a {
+            display: block;
+            padding: 8px 15px;
+            color: var(--text-color, #333);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+        .submenu-flyout li a:hover {
+            background: rgba(0,0,0,0.05);
+            color: var(--primary-color, #0056b3);
+            padding-left: 20px;
+        }
+        
+        /* Mobile View Fix for Flyout Menus */
+        @@media (max-width: 991.98px) {
+            .submenu-flyout {
+                position: static;
+                width: 100%;
+                box-shadow: none;
+                border: none;
+                border-left: 2px solid var(--primary-color, #0056b3);
+                border-radius: 0;
+                margin-top: 5px;
+                padding-left: 10px;
+                background: transparent;
+            }
+            .dropdown-submenu {
+                display: block;
+                width: 100%;
+            }
+            .dropdown-submenu:hover .submenu-flyout,
+            .dropdown-submenu:focus-within .submenu-flyout,
+            .dropdown-submenu.active .submenu-flyout {
+                display: block !important;
+            }
+        }
+    </style>
+    
+    <!-- JSON-LD SEO Schema -->
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@type": "Organization",
+      "@@id": "https://www.hmkorozyon.com/#organization",
+      "name": "HM Korozyon",
+      "alternateName": "HM Korozyon Mühendislik",
+      "url": "https://www.hmkorozyon.com",
+      "logo": "https://www.hmkorozyon.com/images/logo.png",
+      "description": "Katodik koruma sistemleri, korozyon mühendisliği, dış akım kaynaklı ve galvanik anot sistemleri, NACE/AMPP sertifikalı saha ölçümü, periyodik kontrol ve proje danışmanlığı hizmetleri.",
+      "knowsAbout": [
+        "Katodik Koruma",
+        "Cathodic Protection",
+        "Korozyon Mühendisliği",
+        "Corrosion Engineering",
+        "Galvanik Anot Sistemleri",
+        "Galvanic Anode Systems",
+        "Dış Akım Kaynaklı Katodik Koruma",
+        "Impressed Current Cathodic Protection (ICCP)",
+        "CIPS (Close Interval Potential Survey)",
+        "DCVG (Direct Current Voltage Gradient)",
+        "Magnezyum Anot",
+        "Alüminyum Anot",
+        "Çinko Anot",
+        "Anot Yatağı Tesisatı",
+        "Boru Hattı Korozyon Koruması",
+        "Tank Katodik Koruma",
+        "Deniz Yapıları ve İskele Katodik Koruma",
+        "İzolasyon Contası Testi",
+        "Kaçak Akım Analizi (Stray Current Interference)",
+        "Katodik Koruma Periyodik Ölçüm ve Raporlama",
+        "AMPP / NACE Standardizasyonu",
+        "EN ISO 15257"
+      ],
+      "areaServed": [
+        "TR",
+        "Worldwide"
+      ],
+      "hasCredential": [
+        {
+          "@@type": "EducationalOccupationalCredential",
+          "credentialCategory": "AMPP / NACE Certified Cathodic Protection Specialist"
+        },
+        {
+          "@@type": "EducationalOccupationalCredential",
+          "credentialCategory": "EN ISO 15257 Compliant Services"
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container-custom">
+            <div class="contact-info">
+                <span><i class="fas fa-phone-alt"></i> <span data-lang="top-phone">+90 212 613 01 52 (pbx)</span></span>
+            </div>
+            <div class="social-icons" style="display: flex; alignItems: center;">
+                <a href="/"><i class="fab fa-facebook-f"></i></a>
+                <a href="/"><i class="fab fa-twitter"></i></a>
+                <a href="/"><i class="fab fa-instagram"></i></a>
+                
+                <!-- Theme Toggle -->
+                <a href="javascript:void(0)" id="theme-toggle" data-lang="theme-toggle-title" title="Gece/Gündüz Modu" style="margin-left: 20px;">
+                    <i class="fas fa-moon"></i>
+                </a>
+
+                <a href="javascript:void(0)" id="lang-tr" class="lang-btn" data-lang="tr" style="margin-left: 20px;"><img src="https://flagcdn.com/16x12/tr.png" alt="TR"></a>
+                <a href="javascript:void(0)" id="lang-en" class="lang-btn" data-lang="en"><img src="https://flagcdn.com/16x12/gb.png" alt="EN"></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header>
+        <div class="container-custom">
+            <nav class="navbar navbar-expand-lg navbar-custom">
+                <a class="navbar-brand" asp-area="" asp-page="/Index" style="display: flex; align-items: center; text-decoration: none;">
+                    <img src="~/images/logo.png" alt="HmKorozyon Logo" style="height: 80px; margin-right: 15px;" asp-append-version="true">
+                    <div style="height: 60px; border-left: 2px solid var(--header-border-color, #a0a0a0); margin-right: 15px;"></div>
+                    <div>
+                        <span style="color: var(--logo-main-color, var(--text-header, #09162a)); font-weight: 800; font-size: 1.25rem;">HM</span><span style="color: var(--logo-accent-color, var(--text-header, #09162a)); font-weight: 800; font-size: 1.25rem;"> KOROZYON</span>
+                        <div data-lang="nav-brand-subtitle" style="font-size: 0.4em; font-weight: 500; color: var(--header-subtitle-color, #a0a0a0); letter-spacing: 1.5px; line-height: 1.2; margin-top: 2px;">MÜHENDİSLİK MÜŞAVİRLİK<br>OTOMOTİV SAN. VE TİC. LTD. ŞTİ.</div>
+                    </div>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" style="border-color: rgba(25, 42, 61, 0.5);">
+                    <span class="navbar-toggler-icon" style="background-image: url(&quot;data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(25, 42, 61, 0.75)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e&quot;);"></span>
+                </button>
+                  <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-page="/Index" data-lang="nav-home">ANA SAYFA</a>
+                        </li>
+                        
+                        <!-- Hakkımızda Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" asp-page="/About" id="aboutDropdown" role="button" aria-expanded="false" data-lang="nav-about">
+                                HAKKIMIZDA
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="aboutDropdown">
+                                <li><a class="dropdown-item" asp-page="/Quality" data-lang="menu-quality">Kalite Belgeleri</a></li>
+                                <li><a class="dropdown-item" asp-page="/Presentation" data-lang="menu-company">Firma Tanıtımı</a></li>
+                                <li><a class="dropdown-item" asp-page="/Catalog" data-lang="menu-catalog">E-Katalog</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Ürünlerimiz Dropdown -->
+                        <li class="nav-item dropdown dropdown-mega">
+                            <a class="nav-link dropdown-toggle" asp-page="/Products" id="productsDropdown" role="button" aria-expanded="false" data-lang="nav-products">
+                                ÜRÜNLERİMİZ
+                            </a>
+                            <div class="dropdown-menu mega-menu" aria-labelledby="productsDropdown">
+                                <div class="container-custom">
+                                    <div class="mega-menu-container">
+                                        @foreach (var cat in allCategoriesForMenu.Where(c => string.IsNullOrEmpty(c.ParentCategoryId)))
+                                        {
+                                            var subCatIds = allCategoriesForMenu.Where(c => c.ParentCategoryId == cat.Id).Select(c => c.Id).ToList();
+                                            <div class="mega-menu-column">
+                                                <h5 class="mega-menu-title">
+                                                    <a href="/Products?categoryId=@cat.Id" style="color: inherit; text-decoration: none;">
+                                                        <i class="@(string.IsNullOrEmpty(cat.IconClass) ? "fas fa-tag" : cat.IconClass)"></i> 
+                                                        <span data-lang-tr="@cat.Name" data-lang-en="@cat.Name_EN">@cat.Name</span>
+                                                    </a>
+                                                </h5>
+                                                <ul class="mega-menu-list">
+                                                    @{
+                                                        var subcategories = allCategoriesForMenu.Where(c => c.ParentCategoryId == cat.Id).ToList();
+                                                        var directProducts = allProductsForMenu.Where(p => p.Category == cat.Id).ToList();
+                                                        int displayedCount = 0;
+                                                    }
+                                                    
+                                                    @foreach(var sub in subcategories)
+                                                    {
+                                                        if (displayedCount >= 5) break;
+                                                        var subsubCategories = allCategoriesForMenu.Where(c => c.ParentCategoryId == sub.Id).ToList();
+                                                        var subProducts = allProductsForMenu.Where(p => p.Category == sub.Id).ToList();
+                                                        bool hasFlyoutItems = subsubCategories.Any() || subProducts.Any();
+
+                                                        <li class="dropdown-submenu" style="margin-bottom: 5px;">
+                                                            <a href="/Products?categoryId=@sub.Id" style="color: var(--primary-color); font-weight: 600; display: flex; justify-content: space-between; align-items: center; padding-right: 10px;">
+                                                                <span>
+                                                                    <i class="fas fa-level-up-alt fa-rotate-90 text-muted me-1" style="font-size: 0.8em; opacity: 0.7;"></i> 
+                                                                    <span data-lang-tr="@sub.Name" data-lang-en="@sub.Name_EN">@sub.Name</span>
+                                                                </span>
+                                                                @if(hasFlyoutItems)
+                                                                {
+                                                                    <i class="fas fa-chevron-right text-muted" style="font-size: 0.7em;"></i>
+                                                                }
+                                                            </a>
+                                                            @if(hasFlyoutItems)
+                                                            {
+                                                                <ul class="submenu-flyout">
+                                                                    @foreach(var subsub in subsubCategories.Take(5))
+                                                                    {
+                                                                        <li><a href="/Products?categoryId=@subsub.Id"><i class="@(string.IsNullOrEmpty(subsub.IconClass) ? "fas fa-folder-open" : subsub.IconClass) text-warning me-2"></i> <span data-lang-tr="@subsub.Name" data-lang-en="@subsub.Name_EN">@subsub.Name</span></a></li>
+                                                                    }
+                                                                    @foreach(var prod in subProducts.Take(5 - Math.Min(subsubCategories.Count, 5)))
+                                                                    {
+                                                                        <li><a href="@prod.LinkUrl"><i class="@(string.IsNullOrEmpty(prod.IconClass) ? "fas fa-cube" : prod.IconClass) me-2"></i> <span data-lang-tr="@prod.Name" data-lang-en="@prod.Name_EN">@prod.Name</span></a></li>
+                                                                    }
+                                                                    @if(subsubCategories.Count + subProducts.Count > 5)
+                                                                    {
+                                                                        <li><a href="/Products?categoryId=@sub.Id" class="text-primary fw-bold" style="border-top: 1px solid rgba(0,0,0,0.05); margin-top: 5px; padding-top: 10px;"><i class="fas fa-arrow-right me-2"></i> Tüm @sub.Name <span style="font-size:0.8em;">(@(subsubCategories.Count + subProducts.Count))</span></a></li>
+                                                                    }
+                                                                </ul>
+                                                            }
+                                                        </li>
+                                                        displayedCount++;
+                                                    }
+                                                    
+                                                    @foreach (var product in directProducts)
+                                                    {
+                                                        if (displayedCount >= 5) break;
+                                                        <li><a href="@product.LinkUrl"><i class="@(string.IsNullOrEmpty(product.IconClass) ? (string.IsNullOrEmpty(cat.IconClass) ? "fas fa-cube" : cat.IconClass) : product.IconClass)"></i> <span data-lang-tr="@product.Name" data-lang-en="@product.Name_EN">@product.Name</span></a></li>
+                                                        displayedCount++;
+                                                    }
+                                                    
+                                                    @if (subcategories.Count + directProducts.Count > 5)
+                                                    {
+                                                        <li><a href="/Products?categoryId=@cat.Id" class="fw-bold text-primary mt-2" data-lang="see-more"><i class="fas fa-arrow-right"></i> Devamını Gör</a></li>
+                                                    }
+                                                    
+                                                    @if (allCategoriesForMenu.Where(c => string.IsNullOrEmpty(c.ParentCategoryId)).Last().Id == cat.Id)
+                                                    {
+                                                        <li><a href="/Products" class="fw-bold text-primary mt-2 pt-2" style="border-top: 1px solid rgba(0,0,0,0.1);"><i class="fas fa-boxes"></i> Tüm Ürünleri Gör</a></li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+
+                        <!-- Hizmetlerimiz Dropdown -->
+                        <li class="nav-item dropdown dropdown-mega">
+                            <a class="nav-link dropdown-toggle" asp-page="/Services" id="servicesDropdown" role="button" aria-expanded="false" data-lang="nav-services">
+                                HİZMETLERİMİZ
+                            </a>
+                            <div class="dropdown-menu mega-menu" aria-labelledby="servicesDropdown">
+                                <div class="container-custom">
+                                    <div class="mega-menu-container">
+                                        @foreach (var cat in allServiceCategoriesForMenu)
+                                        {
+                                            <div class="mega-menu-column">
+                                                <h5 class="mega-menu-title">
+                                                    <i class="@(string.IsNullOrEmpty(cat.IconClass) ? "fas fa-cogs" : cat.IconClass)"></i> 
+                                                    <span data-lang-tr="@cat.Name" data-lang-en="@cat.Name_EN">@cat.Name</span>
+                                                </h5>
+                                                <ul class="mega-menu-list">
+                                                    @foreach (var service in allServicesForMenu.Where(s => s.Category == cat.Id))
+                                                    {
+                                                        <li><a href="@service.LinkUrl"><i class="@(string.IsNullOrEmpty(service.IconClass) ? (string.IsNullOrEmpty(cat.IconClass) ? "fas fa-cog" : cat.IconClass) : service.IconClass)"></i> <span data-lang-tr="@service.Name" data-lang-en="@service.Name_EN">@service.Name</span></a></li>
+                                                    }
+                                                </ul>
+                                                
+                                                @if (allServiceCategoriesForMenu.Last().Id == cat.Id)
+                                                {
+                                                    <!-- Seminar Feature Card -->
+                                                    <a asp-page="/Seminars" class="seminar-card-link">
+                                                        <div class="seminar-card">
+                                                            <div class="seminar-card-icon">
+                                                                <i class="fas fa-graduation-cap"></i>
+                                                            </div>
+                                                            <div class="seminar-card-body">
+                                                                <h6 data-lang="menu-cp-seminars">Katodik Koruma Seminerleri</h6>
+                                                                <p data-lang="menu-seminar-desc">Profesyonel eğitim ve sertifikasyon programlarımız için tıklayın.</p>
+                                                            </div>
+                                                        </div>
+                                                    </a>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                        <!-- Referanslarımız Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" asp-page="/References" id="referencesDropdown" role="button" aria-expanded="false" data-lang="nav-references">
+                                REFERANSLARIMIZ
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="referencesDropdown">
+                                <li><a class="dropdown-item" asp-page="/ReferenceList" data-lang="menu-reflist">Referans Listesi</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Blog -->
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-page="/Blog" data-lang="nav-blog">BLOG</a>
+                        </li>
+
+                        <!-- Galeri -->
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-page="/Gallery" data-lang="nav-gallery">GALERİ</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-page="/Contact" data-lang="nav-contact">İLETİŞİM</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-custom">
+            <div class="row footer-content">
+                <!-- Sol Kısım: Logo ve İletişim -->
+                <div class="col-lg-3 col-md-6 footer-col footer-left">
+                    <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                        <img src="~/images/logo.png" alt="HmKorozyon Logo" style="height: 60px; margin-right: 15px;" asp-append-version="true">
+                        <div style="height: 45px; border-left: 2px solid var(--header-border-color, #a0a0a0); margin-right: 15px;"></div>
+                        <div style="text-align: left;">
+                            <span style="font-size: 1.3rem; font-weight: 800; color: var(--footer-logo-main, var(--text-header, #09162a)); letter-spacing: 1px;">HM</span><span style="font-size: 1.3rem; font-weight: 800; color: var(--footer-logo-accent, var(--text-header, #09162a)); letter-spacing: 1px;"> KOROZYON</span>
+                        </div>
+                    </div>
+                    <ul class="footer-contact">
+                        <li><i class="fas fa-map-marker-alt"></i> <span data-lang="footer-address">Eyüp Sultan Mah. Sekmen Cad. No:16 Sancaktepe / İSTANBUL</span></li>
+                        <li><i class="fas fa-phone-alt"></i> <span data-lang="footer-phone">+90 216 561 39 88</span></li>
+                        <li><i class="fas fa-envelope"></i> @ViewData["GlobalEmail"]</li>
+                    </ul>
+                </div>
+                
+                <!-- Şirketimiz -->
+                <div class="col-lg-2 col-md-6 footer-col">
+                    <h4 data-lang="footer-company-title">Şirketimiz</h4>
+                    <ul class="footer-links">
+                        <li><a href="/About" data-lang="footer-link-about">Biz Kimiz</a></li>
+                        <li><a href="/Contact" data-lang="footer-link-contact">Bize Ulaşın</a></li>
+                    </ul>
+                </div>
+
+                <!-- Ürünler -->
+                <div class="col-lg-3 col-md-6 footer-col">
+                    <h4 data-lang="footer-products-title">Ürünler</h4>
+                    <ul class="footer-links">
+                        <li><a href="/Products" data-lang="footer-link-prod1">Referans Elektrotlar</a></li>
+                        <li><a href="/Products" data-lang="footer-link-prod2">Titanyum Anotlar</a></li>
+                        <li><a href="/Products" data-lang="footer-link-prod3">Ölçü Kutuları</a></li>
+                        <li><a href="/Products" data-lang="footer-link-prod4">Trafo Redresör Üniteleri</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kaynaklar -->
+                <div class="col-lg-2 col-md-6 footer-col">
+                    <h4 data-lang="footer-resources-title">Kaynaklar</h4>
+                    <ul class="footer-links">
+                        <li><a href="/Quality" data-lang="footer-link-certs">Sertifikalar</a></li>
+                        <li><a href="/Blog" data-lang="nav-blog">Blog</a></li>
+                        <li><a href="/Gallery" data-lang="nav-gallery">Galeri</a></li>
+                        <li><a href="/Privacy" data-lang="footer-link-privacy">Gizlilik Politikası</a></li>
+                    </ul>
+                </div>
+
+                <!-- Sağ Kısım: Sosyal Medya -->
+                <div class="col-lg-2 col-md-12 footer-col footer-right">
+                    <h4 data-lang="footer-social-title">Bize Katılın</h4>
+                    <div class="footer-social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom" data-lang="footer-rights">
+                &copy; 2026 - HmKorozyon - Tüm Hakları Saklıdır.
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800, // animation duration in milliseconds
+                easing: 'ease-in-out', // animation easing
+                once: false, // whether animation should happen only once - while scrolling down
+                offset: 50 // offset (in px) from the original trigger point
+            });
+        });
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

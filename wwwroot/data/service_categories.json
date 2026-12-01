@@ -1,0 +1,26 @@
+[
+  {
+    "Id": "pipelines",
+    "Name": "Boru Hatları",
+    "Name_EN": "Pipelines",
+    "IconClass": "fas fa-project-diagram"
+  },
+  {
+    "Id": "marine-structures",
+    "Name": "Deniz Yapıları",
+    "Name_EN": "Marine Structures",
+    "IconClass": "fas fa-ship"
+  },
+  {
+    "Id": "eng-survey",
+    "Name": "Mühendislik & Etüt",
+    "Name_EN": "Engineering & Survey",
+    "IconClass": "fas fa-microscope"
+  },
+  {
+    "Id": "tank-farms",
+    "Name": "Tank Çiftlikleri",
+    "Name_EN": "Tank Farms",
+    "IconClass": "fas fa-database"
+  }
+]

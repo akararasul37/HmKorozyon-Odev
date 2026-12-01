@@ -1,0 +1,90 @@
+@page
+@* Sualtı Referans Elektrodu ürün sayfası: Deniz ve sualtı yapıları için kullanılan referans elektrot ürününü tanıtır. *@
+@{
+    // "Sualtı Referans Elektrodu" product page
+    ViewData["Title"] = "Sualtı Referans Elektrodu";
+}
+
+<section class="service-hero">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold text-dark">Sualtı Referans Elektrodu</h1>
+        <div class="custom-title-line"></div>
+        <p class="lead text-muted mt-3 mx-auto" style="max-width: 800px;">
+            Açık deniz (Offshore) platformları ve denizaltı boru hatlarında sürekli korozyon izlemesi için tasarlanmış dayanıklı elektrotlar.
+        </p>
+    </div>
+</section>
+
+<section class="service-detail-section pb-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="premium-glass-card mb-5 fade-up">
+                    <div class="card-p-header">
+                        <div class="header-icon">
+                            <i class="fas fa-water"></i>
+                        </div>
+                        <h3 class="m-0 text-white fw-bold">Ürün Detayları</h3>
+                    </div>
+                    <div class="card-p-body p-4 p-md-5">
+                        <div class="row align-items-center">
+                            <div class="col-lg-5 mb-4 mb-lg-0 text-center">
+                                <img src="/Ürünler/Sualtı Referenas/sualtı.jpg" alt="Sualtı Referans Elektrodu" class="img-fluid rounded-4 shadow-lg" style="max-height: 350px; object-fit: contain; border: 4px solid white; background-color: #f8f9fa;">
+                            </div>
+                            <div class="col-lg-7">
+                                <h4 class="fw-bold mb-3 text-dark">Açık Denizin Gözlemcisi</h4>
+                                <p class="fs-5 lh-lg text-secondary">
+                                    Denizcilik uygulamalarında yüksek basınç, akıntı ve klorür yüklü agresif sular her ölçüm ekipmanını tahrip eder. Ag/AgCl (Gümüş/Gümüş Klorür) veya saf Çinko bazlı sualtı (Subsea) referans hücreleri; bu ortamlarda uzun yıllar stabil ve hatasız (-/+ mV) potansiyel değeri vermek üzere özelleştirilmiştir.
+                                </p>
+                                
+                                <h5 class="fw-bold mt-4 mb-3 text-dark">Endüstriyel Özellikler</h5>
+                                <ul class="detail-list mt-2">
+                                    <li><strong>Ag/AgCl Hücre:</strong> Deniz suyunun tuzluluk oranına çok duyarlı ve hassas referans noktasını koruyan endüstri standardı.</li>
+                                    <li><strong>Zn (Çinko) Hücre:</strong> Çok uzun ömürlü, aşırı zorlu doğa olaylarına karşı mekanik olarak sarsılmaz yapı.</li>
+                                    <li>Su sızmasına (Hydrostatic pressure) karşı reçine damgalı, tamamen kapalı ve sağlamlaştırılmış kablo bağlantısı (epoxy encapsulation).</li>
+                                    <li>Dalgıçların veya ROV'ların ölçüm yapabilmesine olanak tanıyan portatif/sabit (clamp-on) tasarım seçenekleri.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="premium-final-cta text-center fade-up">
+                    <h3 class="fw-bold text-white mb-3">Derinliklerdeki Güvenceniz</h3>
+                    <p class="text-white-50 mb-4">Açık deniz projelerinize özel çalışma ömrü ve montaj tipine sahip elektrotlar için detaylı bilgi alın.</p>
+                    <button class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-bold shadow" onclick="location.href='/Contact'">
+                        BİZE ULAŞIN <i class="fas fa-paper-plane ms-2 text-primary"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    :root {
+        --p-blue: #1a2736;
+        --p-accent: #b34d31;
+    }
+    .service-hero { padding: 120px 0 60px; background: radial-gradient(circle at top left, rgba(179, 77, 49, 0.05), transparent); }
+    .custom-title-line { width: 80px; height: 4px; background: var(--p-accent); margin: 20px auto; border-radius: 10px; }
+    .premium-glass-card { background: white; border-radius: 24px; box-shadow: 0 15px 45px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid rgba(0,0,0,0.02); }
+    .card-p-header { background: var(--p-blue); padding: 25px 40px; display: flex; align-items: center; gap: 20px; }
+    .header-icon { width: 45px; height: 45px; background: rgba(179, 77, 49, 0.2); color: var(--p-accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .detail-list { list-style: none; padding: 0; }
+    .detail-list li { position: relative; padding-left: 30px; margin-bottom: 15px; font-size: 1.1rem; color: #4a5568; line-height: 1.6; }
+    .detail-list li::before { content: '\f00c'; font-family: 'Font Awesome 5 Free'; font-weight: 900; position: absolute; left: 0; color: var(--p-accent); }
+    .premium-final-cta { padding: 60px; background: linear-gradient(135deg, var(--p-blue), #0f1720); border-radius: 30px; box-shadow: 0 20px 50px rgba(26, 39, 54, 0.2); }
+    .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const items = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        items.forEach(el => observer.observe(el));
+    });
+</script>

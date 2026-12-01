@@ -1,0 +1,38 @@
+@page
+@* Ölçü Kutuları ürün bilgi sayfası: Katodik koruma ölçü kutularının özelliklerini ve çeşitlerini tanıtır. *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Ölçü Kutuları";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="prod-box-title">Ölçü Kutusu</h2>
+        </div>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <!-- Gallery for Measurement Box -->
+                <div class="row g-2">
+                     <div class="col-12 mb-2">
+                        <img src="/ürünlerimiz/pano1.png" class="img-fluid rounded shadow-lg" alt="Ölçü Kutusu 1" style="width: 100%; object-fit: cover;">
+                     </div>
+                     <div class="col-12">
+                        <img src="/ürünlerimiz/pano2.png" class="img-fluid rounded shadow-sm" alt="Ölçü Kutusu 2" style="width: 100%; object-fit: cover;">
+                     </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h3 data-lang="prod-box-desc">Katodik Koruma Test İstasyonu</h3>
+                <p class="lead mt-3" data-lang="prod-box-long">Boru hattı potansiyel ölçümleri, akım ölçümleri ve izolasyon flanşı testleri için kullanılan standartlara uygun test kutuları.</p>
+                <ul class="list-unstyled mt-3">
+                    <li><i class="fas fa-check text-primary"></i> Beton veya Polikarbon seçenekleri</li>
+                    <li><i class="fas fa-check text-primary"></i> Kolay erişilebilir klemens paneli</li>
+                    <li><i class="fas fa-check text-primary"></i> Hava şartlarına dayanıklı</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

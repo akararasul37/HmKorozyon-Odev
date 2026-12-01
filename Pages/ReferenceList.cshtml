@@ -1,0 +1,34 @@
+@page
+@* Referans Listesi sayfası: Tamamlanan projeler ve çalışılan kurumların liste görünümünü sunar. *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Referans Listesi";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="menu-reflist">REFERANS LİSTESİ</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-12 text-center">
+                <p class="lead mb-4 text-muted" data-lang="menu-reflist-desc">HM Korozyon referans listesini aşağıda inceleyebilirsiniz.</p>
+                
+                 <div class="ratio ratio-16x9" style="min-height: 800px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                    <iframe src="/pdf/HM_References.pdf" 
+                            title="Referans Listesi" 
+                            style="width: 100%; height: 100%;" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="mt-4">
+                     <a href="/pdf/HM_References.pdf" target="_blank" class="c-btn c-btn-primary">
+                        <i class="fas fa-download"></i> <span data-lang="btn-download-ref-list">Referans Listesini İndir (PDF)</span>
+                     </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

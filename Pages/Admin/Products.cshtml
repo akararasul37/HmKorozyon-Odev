@@ -1,0 +1,546 @@
+@page
+@* Admin Ürün Yönetimi sayfası: Ürünlerin eklenmesi, güncellenmesi, görsel ve datasheet yüklenmesi işlemlerini yapar. *@
+@model HmKorozyon.Pages.Admin.ProductsModel
+@{
+    ViewData["Title"] = "Ürün Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success" style="background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80;">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Message"]
+    </div>
+}
+
+<style>
+    .products-scroll-box {
+        max-height: 590px; /* Yaklaşık 8 ürün satırını gösterir, altındakiler kutu içinde kaydırılır */
+        overflow-y: auto;
+        overflow-x: auto;
+        border: 1px solid var(--admin-border);
+        border-radius: 10px;
+        position: relative;
+        background: var(--admin-panel);
+    }
+    
+    /* İnce & Modern Scrollbar */
+    .products-scroll-box::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+    .products-scroll-box::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+    }
+    [data-theme="dark"] .products-scroll-box::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .products-scroll-box::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.4);
+        border-radius: 8px;
+    }
+    .products-scroll-box::-webkit-scrollbar-thumb:hover {
+        background: var(--admin-secondary);
+    }
+
+    /* Başlık satırı kaydırma esnasında üstte sabit kalsın (Sticky Header) */
+    .products-scroll-box table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--admin-panel);
+        border-bottom: 2px solid var(--admin-border);
+    }
+</style>
+
+@if (Model.Action == "list")
+{
+    <div class="admin-card">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <h5 class="text-admin-text m-0"><i class="fas fa-cubes me-2 text-primary"></i> Ürün Listesi</h5>
+            
+            <div class="d-flex gap-3 align-items-center">
+                <input type="text" id="nameFilter" class="form-control form-control-sm" placeholder="Ürün Adı Ara..." style="min-width: 200px; padding-top: 8px; padding-bottom: 8px;" />
+                <select id="categoryFilter" class="form-select form-select-sm" style="min-width: 250px; padding-top: 8px; padding-bottom: 8px;">
+                    <option value="">Tüm Kategoriler</option>
+                    @foreach (var parent in Model.Categories.Where(c => string.IsNullOrEmpty(c.ParentCategoryId)))
+                    {
+                        <option value="@parent.Id" class="fw-bold text-primary">@parent.Name</option>
+                        @foreach(var sub in Model.Categories.Where(c => c.ParentCategoryId == parent.Id))
+                        {
+                            <option value="@sub.Id">&nbsp;&nbsp;&nbsp;↳ @sub.Name</option>
+                            @foreach(var subsub in Model.Categories.Where(c => c.ParentCategoryId == sub.Id))
+                            {
+                                <option value="@subsub.Id">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ @subsub.Name</option>
+                            }
+                        }
+                    }
+                </select>
+                <a href="?Action=add" class="btn btn-admin-primary text-nowrap">
+                    <i class="fas fa-plus me-2"></i> Yeni Ürün Ekle
+                </a>
+            </div>
+        </div>
+
+        <div class="products-scroll-box">
+            <table class="table table-hover table-borderless align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th width="80">Görsel</th>
+                        <th>Ürün Adı</th>
+                        <th>Açıklama</th>
+                        <th width="80">Tür</th>
+                        <th>Kategori</th>
+                        <th width="70" class="text-center">Sıra</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var prod in Model.Products)
+                    {
+                        <tr class="product-row" data-category="@prod.Category" style="border-bottom: 1px solid var(--admin-border);">
+                            <td>
+                                @if (!string.IsNullOrEmpty(prod.ImagePath))
+                                {
+                                    <div style="width: 50px; height: 50px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; border: 1px solid var(--admin-border);">
+                                        <img src="@(prod.ImagePath)?v=@DateTime.Now.Ticks" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                                    </div>
+                                }
+                                else if (!string.IsNullOrEmpty(prod.IconClass))
+                                {
+                                    <div style="width: 50px; height: 50px; border-radius: 8px; background: rgba(100,255,218,0.1); color: var(--admin-secondary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                        <i class="@prod.IconClass"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td class="fw-bold product-name">@prod.Name</td>
+                            <td class="text-truncate" style="max-width: 250px; color: var(--admin-text-muted);">@prod.Description</td>
+                            <td>
+                                @if (prod.IsDynamic)
+                                {
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success">Dinamik</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info">Statik</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary bg-opacity-10 text-admin-text-muted border border-secondary border-opacity-25">
+                                    @(Model.Categories.FirstOrDefault(c => c.Id == prod.Category)?.Name ?? "Belirlenmemiş")
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-dark">@prod.OrderIndex</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="?Action=edit&EditId=@prod.Id" class="btn btn-sm btn-outline-info me-2" title="Düzenle">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                @if(prod.IsDynamic)
+                                {
+                                    <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Bu ürünü silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="DeleteId" value="@prod.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3 px-1 text-admin-muted small">
+            <span><i class="fas fa-cubes me-1 text-primary"></i> Toplam <b class="text-admin-text" id="productCountBadge">@Model.Products.Count</b> ürün</span>
+            <span class="d-none d-md-inline text-admin-muted"><i class="fas fa-mouse me-1"></i> Kutuyu aşağı kaydırarak diğer ürünlere bakabilirsiniz</span>
+        </div>
+    </div>
+}
+else if (Model.Action == "add" || Model.Action == "edit")
+{
+    <div class="admin-card">
+        <h5 class="text-admin-text mb-4 border-bottom pb-3" style="border-color: var(--admin-border) !important;">
+            <i class="fas @(Model.Action == "add" ? "fa-plus-circle text-success" : "fa-edit text-info") me-2"></i> 
+            @(Model.Action == "add" ? "Yeni Ürün Ekle" : $"Düzenleniyor: {Model.CurrentProduct.Name}")
+        </h5>
+
+        <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
+            <input type="hidden" name="Action" value="@Model.Action" />
+            <input type="hidden" name="CurrentProduct.Id" value="@Model.CurrentProduct.Id" />
+            <input type="hidden" name="CurrentProduct.ImagePath" value="@Model.CurrentProduct.ImagePath" />
+            <input type="hidden" name="CurrentProduct.DataSheetPath" value="@Model.CurrentProduct.DataSheetPath" />
+
+            <div class="row">
+                <!-- FORM COLUMN -->
+                <div class="col-xl-6 border-end pe-xl-4" style="border-color: var(--admin-border) !important;">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ürün Adı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="CurrentProduct.Name" id="productName" value="@Model.CurrentProduct.Name" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-info">EN - Ürün Adı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="CurrentProduct.Name_EN" id="productNameEN" value="@Model.CurrentProduct.Name_EN" required />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Ana Kategori <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="parentCategorySelect" required>
+                                <option value="">Kategori Seçin...</option>
+                                @foreach (var parent in Model.Categories.Where(c => string.IsNullOrEmpty(c.ParentCategoryId)))
+                                {
+                                    <option value="@parent.Id">@parent.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Alt Kategori</label>
+                            <select class="form-select form-select-sm" id="subCategorySelect">
+                                <option value="">-- Ana Kategoriye Ekle --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Ürün Kategorisi</label>
+                            <select class="form-select form-select-sm" id="productCategorySelect">
+                                <option value="">-- Alt Kategoriye Ekle --</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="CurrentProduct.Category" id="finalCategory" value="@Model.CurrentProduct.Category" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Kısa Açıklama (TR)</label>
+                            <textarea class="form-control" name="CurrentProduct.Description" id="productDesc" rows="3">@Model.CurrentProduct.Description</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-info">Kısa Açıklama (EN)</label>
+                            <textarea class="form-control" name="CurrentProduct.Description_EN" id="productDescEN" rows="3">@Model.CurrentProduct.Description_EN</textarea>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ürün Görseli</label>
+                            @if(!string.IsNullOrEmpty(Model.CurrentProduct.ImagePath))
+                            {
+                                <div class="mb-2 p-1 text-center" style="background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed var(--admin-border);">
+                                    <img src="@(Model.CurrentProduct.ImagePath)?v=@DateTime.Now.Ticks" style="max-height: 80px; object-fit: contain;" />
+                                </div>
+                            }
+                            <input type="file" class="form-control form-control-sm" name="ImageFile" id="imageUpload" accept="image/*" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Data Sheet (Teknik Belge)</label>
+                            @if(!string.IsNullOrEmpty(Model.CurrentProduct.DataSheetPath))
+                            {
+                                <div class="mb-2 p-1 text-center" style="background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed var(--admin-border);">
+                                    <a href="@Model.CurrentProduct.DataSheetPath" target="_blank" class="text-info" style="font-size: 0.85rem;"><i class="fas fa-file-pdf text-danger"></i> Mevcut Data Sheet</a>
+                                </div>
+                            }
+                            <input type="file" class="form-control form-control-sm" name="DataSheetFile" id="datasheetUpload" accept=".pdf,.doc,.docx" />
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">İkon Sınıfı (Örn: fas fa-box)</label>
+                            <input type="text" class="form-control form-control-sm" name="CurrentProduct.IconClass" id="productIcon" value="@Model.CurrentProduct.IconClass" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Sıra No</label>
+                            <input type="number" class="form-control form-control-sm" name="CurrentProduct.OrderIndex" value="@Model.CurrentProduct.OrderIndex" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sayfa İçeriği (TR)</label>
+                        <textarea id="summernote" name="CurrentProduct.PageContent">@Model.CurrentProduct.PageContent</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-info">Sayfa İçeriği (EN)</label>
+                        <textarea id="summernote_en" name="CurrentProduct.PageContent_EN">@Model.CurrentProduct.PageContent_EN</textarea>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                        <a href="?Action=list" class="btn btn-outline-secondary me-2 px-4">İptal</a>
+                        <button type="submit" class="btn btn-admin-primary px-5">
+                            <i class="fas fa-save me-2"></i> Kaydet
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PREVIEW COLUMN -->
+                <div class="col-xl-6 ps-xl-4 mt-4 mt-xl-0 d-flex flex-column" style="position: sticky; top: 20px; align-self: flex-start;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-admin-text m-0"><i class="fas fa-desktop me-2 text-primary"></i> Canlı Önizleme (TR)</h6>
+                        <span class="badge bg-secondary bg-opacity-25 text-admin-text-muted">Masaüstü Görünüm</span>
+                    </div>
+                    
+                    <div class="preview-container" id="preview-wrapper" style="background: #fff; border-radius: 12px; border: 2px solid var(--admin-border); overflow: hidden; display: flex; flex-direction: column; position: relative; align-items: center; width: 100%;">
+                        <!-- Loader -->
+                        <div id="preview-loader" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #fff; z-index: 10;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Yükleniyor...</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 1280x720 Scaled Iframe -->
+                        <div id="iframe-scaler" style="position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: top left; pointer-events: auto;">
+                            <iframe id="preview-iframe" src="/Admin/ProductPreview" style="width: 100%; height: 100%; border: none;"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Category & Name Filter for Products List
+            function filterAdminProducts() {
+                var selectedCat = $('#categoryFilter').val();
+                var searchName = $('#nameFilter').val().toLocaleLowerCase('tr-TR');
+                var visibleCount = 0;
+                
+                $('.product-row').each(function() {
+                    var cat = $(this).data('category');
+                    var name = $(this).find('.product-name').text().toLocaleLowerCase('tr-TR');
+                    
+                    var matchCat = !selectedCat || cat === selectedCat;
+                    var matchName = !searchName || name.includes(searchName);
+                    
+                    if (matchCat && matchName) {
+                        $(this).show();
+                        visibleCount++;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+                $('#productCountBadge').text(visibleCount);
+            }
+
+            $('#categoryFilter').on('change', filterAdminProducts);
+            $('#nameFilter').on('input', filterAdminProducts);
+
+            var summernoteOptions = {
+                height: 400,
+                minHeight: null,
+                maxHeight: null,
+                focus: false,
+                toolbar: [
+                  ['style', ['style']],
+                  ['font', ['bold', 'underline', 'clear']],
+                  ['color', ['color']],
+                  ['para', ['ul', 'ol', 'paragraph']],
+                  ['table', ['table']],
+                  ['insert', ['link', 'picture', 'video']],
+                  ['view', ['fullscreen', 'codeview', 'help']]
+                ],
+                callbacks: {
+                    onChange: function(contents, $editable) {
+                        if ($(this).attr('id') === 'summernote') {
+                            updatePreviewContent();
+                        }
+                    }
+                }
+            };
+            
+            $('#summernote').summernote(summernoteOptions);
+            $('#summernote_en').summernote(summernoteOptions);
+
+            // Category Selection Logic
+            var categories = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories));
+            var currentCategoryVal = $('#finalCategory').val();
+            
+            function updateSubCategories(parentId) {
+                var $subSelect = $('#subCategorySelect');
+                $subSelect.empty();
+                $subSelect.append('<option value="">-- Ana Kategoriye Ekle --</option>');
+                $('#productCategorySelect').empty().append('<option value="">-- Alt Kategoriye Ekle --</option>');
+                
+                if (parentId) {
+                    var subCats = categories.filter(function(c) { return c.ParentCategoryId === parentId; });
+                    subCats.forEach(function(sub) {
+                        $subSelect.append('<option value="' + sub.Id + '">' + sub.Name + '</option>');
+                    });
+                }
+            }
+
+            function updateProductCategories(subId) {
+                var $prodCatSelect = $('#productCategorySelect');
+                $prodCatSelect.empty();
+                $prodCatSelect.append('<option value="">-- Alt Kategoriye Ekle --</option>');
+                
+                if (subId) {
+                    var prodCats = categories.filter(function(c) { return c.ParentCategoryId === subId; });
+                    prodCats.forEach(function(pc) {
+                        $prodCatSelect.append('<option value="' + pc.Id + '">' + pc.Name + '</option>');
+                    });
+                }
+            }
+
+            function updateFinalCategory() {
+                var parentVal = $('#parentCategorySelect').val();
+                var subVal = $('#subCategorySelect').val();
+                var prodCatVal = $('#productCategorySelect').val();
+                
+                if (prodCatVal) {
+                    $('#finalCategory').val(prodCatVal);
+                } else if (subVal) {
+                    $('#finalCategory').val(subVal);
+                } else {
+                    $('#finalCategory').val(parentVal);
+                }
+            }
+
+            $('#parentCategorySelect').on('change', function() {
+                updateSubCategories($(this).val());
+                updateFinalCategory();
+            });
+
+            $('#subCategorySelect').on('change', function() {
+                updateProductCategories($(this).val());
+                updateFinalCategory();
+            });
+
+            $('#productCategorySelect').on('change', function() {
+                updateFinalCategory();
+            });
+
+            // Initialize selections based on existing value
+            if (currentCategoryVal) {
+                var catObj = categories.find(c => c.Id === currentCategoryVal);
+                if (catObj) {
+                    var parentId = catObj.ParentCategoryId;
+                    if (parentId) {
+                        var parentObj = categories.find(c => c.Id === parentId);
+                        if (parentObj && parentObj.ParentCategoryId) {
+                            // It's a 3rd level category (product category)
+                            $('#parentCategorySelect').val(parentObj.ParentCategoryId);
+                            updateSubCategories(parentObj.ParentCategoryId);
+                            $('#subCategorySelect').val(parentId);
+                            updateProductCategories(parentId);
+                            $('#productCategorySelect').val(currentCategoryVal);
+                        } else {
+                            // It's a 2nd level category (sub category)
+                            $('#parentCategorySelect').val(parentId);
+                            updateSubCategories(parentId);
+                            $('#subCategorySelect').val(currentCategoryVal);
+                        }
+                    } else {
+                        // It's a root category
+                        $('#parentCategorySelect').val(currentCategoryVal);
+                        updateSubCategories(currentCategoryVal);
+                    }
+                }
+            }
+
+            // --- Live Preview Logic via Iframe ---
+            var iframeReady = false;
+            var pendingUpdate = null;
+
+            window.addEventListener('message', function(e) {
+                if(e.data && e.data.type === 'previewReady') {
+                    iframeReady = true;
+                    $('#preview-loader').fadeOut();
+                    triggerUpdate(); // Send initial state
+                }
+            });
+
+            function sendUpdateToIframe(imgDataUrl) {
+                if(!iframeReady) return;
+
+                var iframe = document.getElementById('preview-iframe');
+                if(!iframe || !iframe.contentWindow) return;
+
+                var content = $('#summernote').summernote('code');
+                var desc = $('#productDesc').val();
+                var title = $('#productName').val();
+                var iconClass = $('#productIcon').val();
+                var existingImg = $('input[name="CurrentProduct.ImagePath"]').val();
+                
+                var hasDataSheet = false;
+                var dsFile = $('#datasheetUpload')[0].files ? $('#datasheetUpload')[0].files[0] : null;
+                if(dsFile) {
+                    hasDataSheet = true;
+                } else if($('input[name="CurrentProduct.DataSheetPath"]').val()) {
+                    hasDataSheet = true;
+                }
+
+                var strippedContent = content.replace(/<p><br><\/p>/g, '').replace(/<br>/g, '').trim();
+
+                var msg = {
+                    type: 'updatePreview',
+                    title: title,
+                    content: (strippedContent && strippedContent !== '<p></p>') ? content : null,
+                    desc: desc,
+                    imgSrc: imgDataUrl || existingImg,
+                    iconClass: iconClass,
+                    hasDataSheet: hasDataSheet
+                };
+
+                // Keep local image preview if no new file is selected but we previously read one
+                if(!imgDataUrl && pendingUpdate && pendingUpdate.imgSrc && !$('#imageUpload')[0].files.length && pendingUpdate.imgSrc.startsWith('data:')) {
+                    msg.imgSrc = pendingUpdate.imgSrc; 
+                }
+
+                pendingUpdate = msg;
+                iframe.contentWindow.postMessage(msg, '*');
+            }
+
+            function triggerUpdate() {
+                var fileInput = $('#imageUpload')[0];
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        sendUpdateToIframe(e.target.result);
+                    }
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else {
+                    sendUpdateToIframe(null);
+                }
+            }
+
+            $('#productName, #productDesc, #productIcon, #imageUpload, #datasheetUpload').on('input change', function() {
+                triggerUpdate();
+            });
+
+            // --- Live Preview Scale Logic ---
+            function scalePreview() {
+                var wrapper = $('#preview-wrapper');
+                var scaler = $('#iframe-scaler');
+                if(!wrapper.length || !scaler.length) return;
+                
+                var wrapperWidth = wrapper.width();
+                var scale = wrapperWidth / 1280;
+                var scaledHeight = 720 * scale;
+                
+                wrapper.css('height', scaledHeight + 'px');
+                
+                scaler.css({
+                    'transform': 'scale(' + scale + ')',
+                    'height': '720px'
+                });
+            }
+
+            $(window).on('resize', scalePreview);
+            // Wait a tiny bit for layout to settle
+            setTimeout(scalePreview, 100);
+
+            // Called by summernote onChange
+            function updatePreviewContent() {
+                triggerUpdate();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,465 @@
+@page
+@* Ürünlerimiz sayfası: Tüm ürün kategorilerini ve ürünleri filtreleyerek listeler (wwwroot/data/products.json). *@
+@model HmKorozyon.Pages.ProductsModel
+@{
+    ViewData["Title"] = "Ürünlerimiz";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+
+<section class="page-section section-padding">
+    <div class="container-custom">
+        <div class="section-title" data-aos="fade-up">
+            <h2 data-lang="section-products">ÜRÜNLERİMİZ</h2>
+            <p data-lang="products-subtitle">Yüksek kalite standartlarında üretilen katodik koruma ekipmanlarımız.</p>
+        </div>
+        
+        <div class="row">
+            <!-- Sidebar / Categories -->
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="categories-sidebar">
+                    <h4 data-lang="categories-title" class="sidebar-title">Kategoriler</h4>
+                    <div style="max-height: 500px; overflow-y: auto; padding-right: 10px;" class="custom-scrollbar">
+                        <ul class="category-list" id="categoryList">
+                        <li class="@(string.IsNullOrEmpty(Model.CategoryId) ? "active" : "")">
+                            <a href="javascript:void(0)" onclick="filterCategory('', this)" data-lang="all-products"><i class="fas fa-boxes"></i> Tüm Ürünler</a>
+                        </li>
+                        @foreach(var parent in Model.Categories.Where(c => string.IsNullOrEmpty(c.ParentCategoryId)))
+                        {
+                            var subCats = Model.Categories.Where(c => c.ParentCategoryId == parent.Id).ToList();
+                            bool isParentActive = Model.CategoryId == parent.Id || subCats.Any(s => s.Id == Model.CategoryId || Model.Categories.Any(ss => ss.ParentCategoryId == s.Id && ss.Id == Model.CategoryId));
+                            
+                            <li class="has-children @(isParentActive ? "active expanded" : "")">
+                                <a href="javascript:void(0)" onclick="toggleAndFilter('@parent.Id', this)">
+                                    <i class="@(string.IsNullOrEmpty(parent.IconClass) ? "fas fa-tag" : parent.IconClass)"></i> 
+                                    <span data-lang-tr="@parent.Name" data-lang-en="@parent.Name_EN">@parent.Name</span>
+                                    @if(subCats.Any())
+                                    {
+                                        <i class="fas fa-chevron-down ms-auto toggle-icon" style="font-size:0.7rem; margin-right:0;"></i>
+                                    }
+                                </a>
+                                @if(subCats.Any())
+                                {
+                                    <ul class="sub-category-list" style="list-style:none; padding-left:20px; margin-top:5px; display: @(isParentActive ? "block" : "none");">
+                                        @foreach(var sub in subCats)
+                                        {
+                                            var subsubCats = Model.Categories.Where(c => c.ParentCategoryId == sub.Id).ToList();
+                                            bool isSubActive = Model.CategoryId == sub.Id || subsubCats.Any(ss => ss.Id == Model.CategoryId);
+                                            
+                                            <li class="has-children @(isSubActive ? "active expanded" : "")" style="margin-bottom: 5px;">
+                                                <a href="javascript:void(0)" onclick="toggleAndFilter('@sub.Id', this)" style="padding: 8px 10px; font-size: 0.95rem;">
+                                                    <i class="fas fa-angle-right" style="font-size:0.8rem;"></i>
+                                                    <span data-lang-tr="@sub.Name" data-lang-en="@sub.Name_EN">@sub.Name</span>
+                                                    @if(subsubCats.Any())
+                                                    {
+                                                        <i class="fas fa-chevron-down ms-auto toggle-icon" style="font-size:0.6rem; margin-right:0;"></i>
+                                                    }
+                                                </a>
+                                                @if(subsubCats.Any())
+                                                {
+                                                    <ul class="subsub-category-list" style="list-style:none; padding-left:20px; margin-top:3px; display: @(isSubActive ? "block" : "none");">
+                                                        @foreach(var subsub in subsubCats)
+                                                        {
+                                                            bool isSubSubActive = Model.CategoryId == subsub.Id;
+                                                            <li class="@(isSubSubActive ? "active" : "")" style="margin-bottom: 3px;">
+                                                                <a href="javascript:void(0)" onclick="filterCategory('@subsub.Id', this)" style="padding: 5px 10px; font-size: 0.85rem;">
+                                                                    <i class="fas fa-minus" style="font-size:0.6rem; margin-right: 5px;"></i>
+                                                                    <span data-lang-tr="@subsub.Name" data-lang-en="@subsub.Name_EN">@subsub.Name</span>
+                                                                </a>
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    </div>
+                    
+                    <hr style="border-color: var(--border-color); margin: 20px 0;">
+                    
+                    <div class="products-search-wrapper">
+                        <div class="search-container" style="max-width: 100%;">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="productSearch" placeholder="Ürün Ara..." data-lang-placeholder="search-products">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="products-grid-container" style="margin-top: 0;">
+                    <div class="product-grid" id="productGrid">
+                        @{ int delayCounter = 0; }
+                        @foreach (var prod in Model.Products)
+                        {
+                            var cat = Model.Categories.FirstOrDefault(c => c.Id == prod.Category);
+                            var parentCat = cat != null ? Model.Categories.FirstOrDefault(c => c.Id == cat.ParentCategoryId) : null;
+                            var rootCat = parentCat != null ? Model.Categories.FirstOrDefault(c => c.Id == parentCat.ParentCategoryId) : null;
+                            
+                            string catId = cat?.Id ?? "";
+                            string parentId = parentCat?.Id ?? "";
+                            string rootId = rootCat?.Id ?? "";
+                            
+                            bool isMatch = string.IsNullOrEmpty(Model.CategoryId) || Model.CategoryId == catId || Model.CategoryId == parentId || Model.CategoryId == rootId;
+
+                            <div class="product-card" data-category="@catId" data-parent-category="@parentId" data-root-category="@rootId" style="display: @(isMatch ? "flex" : "none");">
+                                @{
+                                    delayCounter++;
+                                    if (delayCounter > 4) delayCounter = 0;
+                                }
+                                <div class="product-img @(string.IsNullOrEmpty(prod.ImagePath) ? "icon-placeholder" : "")">
+                                    @if (!string.IsNullOrEmpty(prod.ImagePath))
+                                    {
+                                        <img src="@prod.ImagePath" alt="@prod.Name">
+                                    }
+                                    else if (!string.IsNullOrEmpty(prod.IconClass))
+                                    {
+                                        <i class="@prod.IconClass"></i>
+                                    }
+                                </div>
+                                <div class="product-info">
+                                    <h3 data-tr="@prod.Name" data-en="@prod.Name_EN">@prod.Name</h3>
+                                    <p data-tr="@prod.Description" data-en="@prod.Description_EN">@prod.Description</p>
+                                    <a asp-page="@(prod.IsDynamic ? "/Urun" : prod.LinkUrl)" asp-route-id="@prod.Id" class="c-btn c-btn-primary" data-lang="click-detail">İNCELE</a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    
+                    <div id="noResultsMsg" style="display: none; text-align: center; padding: 50px 0;">
+                        <h4 style="color: var(--text-color);">Aradığınız kriterlere uygun ürün bulunamadı.</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .products-grid-container {
+                margin-top: 30px;
+                padding-bottom: 50px;
+            }
+
+            .product-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+
+            .product-card {
+                background: var(--bg-card);
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+                overflow: hidden;
+                transition: all 0.3s ease;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            }
+
+            .product-img {
+                height: 200px;
+                background: #f8f9fa;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                overflow: hidden;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .product-img img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                padding: 15px;
+                transition: transform 0.5s ease;
+            }
+
+            .icon-placeholder {
+                font-size: 3.5rem;
+                color: var(--secondary-color);
+            }
+
+            .product-card:hover {
+                border-color: var(--secondary-color);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            }
+
+            .product-card:hover .product-img img {
+                transform: scale(1.05);
+            }
+
+            .product-info {
+                padding: 20px;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                flex-grow: 1;
+                justify-content: space-between;
+            }
+
+            .product-info h3 {
+                font-size: 1.1rem;
+                margin-bottom: 10px;
+                color: var(--primary-color);
+                font-weight: 700;
+                min-height: 3.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                line-height: 1.2;
+            }
+
+            .product-info p {
+                font-size: 0.85rem;
+                color: var(--text-color);
+                margin-bottom: 20px;
+                line-height: 1.4;
+                flex-grow: 1;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            [data-theme="dark"] .product-card {
+                background: #1a2736;
+            }
+            
+            [data-theme="dark"] .product-img {
+                background: #151e29;
+            }
+
+            /* Category Sidebar Styles */
+            .categories-sidebar {
+                background: var(--bg-card);
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+                padding: 20px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+                position: sticky;
+                top: 100px;
+            }
+            .sidebar-title {
+                font-size: 1.2rem;
+                color: var(--primary-color);
+                margin-bottom: 20px;
+                font-weight: 700;
+                border-bottom: 2px solid var(--secondary-color);
+                padding-bottom: 10px;
+                display: inline-block;
+            }
+            .category-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+            .category-list li {
+                margin-bottom: 10px;
+            }
+            .category-list li a {
+                display: flex;
+                align-items: center;
+                padding: 12px 15px;
+                color: var(--text-color);
+                text-decoration: none;
+                border-radius: 8px;
+                transition: all 0.3s ease;
+                background: #f8f9fa;
+                border: 1px solid transparent;
+            }
+            .category-list li a i {
+                margin-right: 12px;
+                width: 20px;
+                text-align: center;
+                color: var(--secondary-color);
+            }
+            .category-list li:hover > a, .category-list li.active > a {
+                background: var(--primary-color);
+                color: #fff;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            }
+            .category-list li:hover > a i, .category-list li.active > a i {
+                color: #fff;
+            }
+            [data-theme="dark"] .categories-sidebar {
+                background: #1a2736;
+            }
+            [data-theme="dark"] .category-list li > a {
+                background: #151e29;
+                color: var(--text-color);
+            }
+            [data-theme="dark"] .category-list li:hover > a, [data-theme="dark"] .category-list li.active > a {
+                background: var(--primary-color);
+                color: #fff;
+            }
+            
+            /* Subcategory nested styles */
+            .category-list ul li > a {
+                background: transparent !important;
+                border-left: 2px solid transparent;
+                border-radius: 0 8px 8px 0;
+            }
+            .category-list ul li:hover > a, .category-list ul li.active > a {
+                background: rgba(0,0,0,0.03) !important;
+                color: var(--primary-color) !important;
+                border-left-color: var(--primary-color);
+                box-shadow: none;
+            }
+            .category-list ul li:hover > a i, .category-list ul li.active > a i {
+                color: var(--primary-color);
+            }
+            [data-theme="dark"] .category-list ul li:hover > a, [data-theme="dark"] .category-list ul li.active > a {
+                background: rgba(255,255,255,0.05) !important;
+            }
+
+            /* Custom Scrollbar */
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 6px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: rgba(0,0,0,0.1);
+                border-radius: 4px;
+            }
+            .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+                background: rgba(0,0,0,0.2);
+            }
+            [data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: rgba(255,255,255,0.1);
+            }
+            [data-theme="dark"] .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+                background: rgba(255,255,255,0.2);
+            }
+
+            /* Responsive Adjustments */
+            @@media (max-width: 1200px) {
+                .product-grid { grid-template-columns: repeat(3, 1fr); }
+            }
+            @@media (max-width: 992px) {
+                .product-grid { grid-template-columns: repeat(2, 1fr); }
+                .product-info h3 { min-height: 3rem; }
+            }
+            @@media (max-width: 768px) {
+                .product-grid { grid-template-columns: repeat(2, 1fr); }
+            }
+            @@media (max-width: 576px) {
+                .product-grid { grid-template-columns: 1fr; }
+            }
+
+            /* Animations */
+            @@keyframes popIn {
+                0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+                100% { opacity: 1; transform: scale(1) translateY(0); }
+            }
+            .animate-pop {
+                animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            }
+        </style>
+
+        <script>
+            let currentCategoryId = '@Model.CategoryId';
+
+            function toggleAndFilter(categoryId, element) {
+                // Toggle expand/collapse
+                let li = element.closest('li');
+                let ul = li.querySelector('ul');
+                let icon = element.querySelector('.toggle-icon');
+                
+                if (ul) {
+                    if (ul.style.display === 'none' || ul.style.display === '') {
+                        ul.style.display = 'block';
+                        li.classList.add('expanded');
+                        if(icon) { icon.classList.remove('fa-chevron-down'); icon.classList.add('fa-chevron-up'); }
+                    } else {
+                        ul.style.display = 'none';
+                        li.classList.remove('expanded');
+                        if(icon) { icon.classList.remove('fa-chevron-up'); icon.classList.add('fa-chevron-down'); }
+                    }
+                }
+                
+                // Then filter
+                filterCategory(categoryId, element);
+            }
+
+            function filterCategory(categoryId, element) {
+                currentCategoryId = categoryId;
+                
+                // Update active class
+                const listItems = document.querySelectorAll('#categoryList li');
+                listItems.forEach(li => li.classList.remove('active'));
+                
+                // Make the clicked one active, and if it's a subcategory, make parent active too
+                let targetLi = element.closest('li');
+                targetLi.classList.add('active');
+                
+                if (targetLi.parentElement.classList.contains('sub-category-list')) {
+                    targetLi.parentElement.closest('li').classList.add('active');
+                } else if (targetLi.parentElement.classList.contains('subsub-category-list')) {
+                    let parentSubLi = targetLi.parentElement.closest('li');
+                    parentSubLi.classList.add('active');
+                    let rootLi = parentSubLi.parentElement.closest('li');
+                    if (rootLi) rootLi.classList.add('active');
+                }
+
+                // Filter items
+                applyFilters();
+            }
+
+            function applyFilters() {
+                const searchInput = document.getElementById('productSearch');
+                const searchTerm = searchInput.value.toLocaleLowerCase('tr-TR');
+                const cards = document.querySelectorAll('.product-card');
+                const noResultsMsg = document.getElementById('noResultsMsg');
+                let visibleCount = 0;
+                
+                cards.forEach((card, index) => {
+                    // Reset animation class so it can retrigger
+                    card.classList.remove('animate-pop');
+                    
+                    // Force reflow
+                    void card.offsetWidth;
+
+                    const productName = card.querySelector('h3').textContent.toLocaleLowerCase('tr-TR');
+                    const productCategory = card.getAttribute('data-category');
+                    const productParentCategory = card.getAttribute('data-parent-category');
+                    const productRootCategory = card.getAttribute('data-root-category');
+                    
+                    const matchesSearch = productName.includes(searchTerm);
+                    const matchesCategory = !currentCategoryId || productCategory === currentCategoryId || productParentCategory === currentCategoryId || productRootCategory === currentCategoryId;
+
+                    if (matchesSearch && matchesCategory) {
+                        card.style.display = 'flex';
+                        card.classList.add('animate-pop');
+                        card.style.animationDelay = `${(visibleCount % 5) * 0.05}s`;
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                if (visibleCount === 0) {
+                    noResultsMsg.style.display = 'block';
+                } else {
+                    noResultsMsg.style.display = 'none';
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const searchInput = document.getElementById('productSearch');
+                searchInput.addEventListener('input', applyFilters);
+                
+                // Initial animation
+                applyFilters();
+            });
+        </script>
+    </div>
+</section>

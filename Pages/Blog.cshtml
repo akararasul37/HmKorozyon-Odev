@@ -1,0 +1,217 @@
+
+@page
+@* Blog listeleme sayfası: Yayınlanan blog yazılarını ve haberleri listeler (wwwroot/data/blog.json). *@
+@model HmKorozyon.Pages.BlogModel
+@{
+    ViewData["Title"] = "Blog";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container-custom">
+        <div class="section-title text-center" data-aos="fade-up">
+            <h2 data-lang="blog-title">BLOG</h2>
+            <p data-lang="blog-subtitle" class="text-muted">Sektörel gelişmeler, makaleler ve şirketimizden haberler.</p>
+        </div>
+        
+        <div class="row g-4 mt-2">
+            @if (Model.BlogPosts.Any())
+            {
+                foreach (var post in Model.BlogPosts)
+                {
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up">
+                        <div class="blog-card h-100">
+                            <div class="blog-img-wrapper">
+                                @if (!string.IsNullOrEmpty(post.ImagePath))
+                                {
+                                    <img src="@post.ImagePath" class="blog-img" alt="@post.Title">
+                                }
+                                else
+                                {
+                                    <div class="blog-img-placeholder">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                }
+                                <div class="blog-date">
+                                    <span class="day">@post.CreatedAt.ToString("dd")</span>
+                                    <span class="month">@post.CreatedAt.ToString("MMM")</span>
+                                </div>
+                            </div>
+                            <div class="blog-content">
+                                <h4 class="blog-title">
+                                    <a href="/BlogPost?id=@post.Id">
+                                        <span data-lang-tr="@post.Title" data-lang-en="@(string.IsNullOrEmpty(post.Title_EN) ? post.Title : post.Title_EN)">@post.Title</span>
+                                    </a>
+                                </h4>
+                                <p class="blog-summary">
+                                    <span data-lang-tr="@post.Summary" data-lang-en="@(string.IsNullOrEmpty(post.Summary_EN) ? post.Summary : post.Summary_EN)">@post.Summary</span>
+                                </p>
+                                <a href="/BlogPost?id=@post.Id" class="read-more-link" data-lang="read-more">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-book-open fa-3x text-muted mb-3" style="opacity: 0.5;"></i>
+                    <h4 class="text-muted" data-lang="no-blog-posts">Henüz blog yazısı bulunmamaktadır.</h4>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    .blog-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .blog-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border-color: var(--secondary-color);
+    }
+
+    .blog-img-wrapper {
+        position: relative;
+        overflow: hidden;
+        height: 240px;
+    }
+
+    .blog-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .blog-card:hover .blog-img {
+        transform: scale(1.08);
+    }
+
+    .blog-img-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255,255,255,0.2);
+        font-size: 4rem;
+        transition: transform 0.6s ease;
+    }
+
+    .blog-card:hover .blog-img-placeholder {
+        transform: scale(1.08);
+    }
+
+    .blog-date {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--secondary-color);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+        z-index: 2;
+    }
+
+    .blog-date .day {
+        font-size: 1.4rem;
+        font-weight: 800;
+    }
+
+    .blog-date .month {
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-top: 2px;
+    }
+
+    .blog-content {
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    .blog-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        line-height: 1.4;
+    }
+
+    .blog-title a {
+        color: var(--primary-color);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .blog-title a:hover {
+        color: var(--secondary-color);
+    }
+
+    .blog-summary {
+        color: var(--text-body);
+        font-size: 0.95rem;
+        margin-bottom: 25px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-grow: 1;
+    }
+
+    .read-more-link {
+        color: var(--secondary-color);
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        margin-top: auto;
+        text-decoration: none;
+    }
+
+    .read-more-link i {
+        margin-left: 8px;
+        transition: transform 0.3s ease;
+    }
+
+    .read-more-link:hover {
+        color: var(--primary-color);
+    }
+
+    .read-more-link:hover i {
+        transform: translateX(5px);
+    }
+
+    [data-theme="dark"] .blog-card {
+        background: #1a2736;
+    }
+
+    [data-theme="dark"] .blog-title a {
+        color: #fff;
+    }
+    
+    [data-theme="dark"] .blog-title a:hover {
+        color: var(--secondary-color);
+    }
+</style>

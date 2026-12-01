@@ -1,0 +1,33 @@
+@page
+@* Hakkımızda sayfası: Firmanın tarihçesi, vizyonu, misyonu ve kurumsal tanıtım bilgilerini içerir. *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Hakkımızda";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+
+<section class="page-section about-section section-padding">
+    <div class="container">
+        <div class="section-title" data-aos="fade-up">
+            <h2 data-lang="about-title">HAKKIMIZDA</h2>
+            <p data-lang="about-subtitle">Denizcilik ve sanayi sektöründe 20 yılı aşkın tecrübe ve güven.</p>
+        </div>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="about-img" data-aos="fade-right">
+                     <!-- Placeholder or use one of the hero images -->
+                     <img src="~/images/hero_engineering.png" alt="Hakkımızda" class="img-fluid rounded shadow" asp-append-version="true">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="about-content" data-aos="fade-left">
+                    <h3 data-lang="about-history-title">Tarihçemiz</h3>
+                    <p data-lang="about-hist-1" style="margin-bottom: 20px;">HM KOROZYON LTD. ŞTİ. 2000 yılında İstanbul'da kurulmuştur. İstanbul sanayisinin candamarlarından biri olan Topçular mevkiinde 2002 yılında yerini almıştır. Toprak altı ve sualtı çelik yapılarının korozyondan korunması amacıyla günümüze kadar faaliyetlerini sürdürmektedir.</p>
+                    <p data-lang="about-hist-2">Günden güne firma portföyünü genişleten firmamız 2003 yılında Uluslar arası bir proje olan BTC – Ham Petrol boru hattı LOT-C kısmında yerini almıştır. Araştırma ve yeniliğe açık olan firmamız, korozyonun önlenmesinde uygulanan Katodik Koruma sistemi malzemelerinin %80'ini kendi bünyesinde imal etmektedir. Tecrübeli mühendis ve teknik elemanları ile etüd, proje , malzeme ve montaj işlerini başarıyla gerçekleştirmektedir.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

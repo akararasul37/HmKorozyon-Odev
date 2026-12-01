@@ -1,0 +1,58 @@
+[
+  {
+    "Id": "ref-1",
+    "CompanyName": "BOTAŞ",
+    "WebsiteLink": "https://www.botas.gov.tr/",
+    "LogoPath": "/images/botas.png",
+    "OrderIndex": 1
+  },
+  {
+    "Id": "ref-2",
+    "CompanyName": "TPAO",
+    "WebsiteLink": "https://www.tpao.gov.tr/",
+    "LogoPath": "/images/tpao.png",
+    "OrderIndex": 2
+  },
+  {
+    "Id": "ref-3",
+    "CompanyName": "DSİ",
+    "WebsiteLink": "https://www.dsi.gov.tr/",
+    "LogoPath": "/images/dsi.png",
+    "OrderIndex": 3
+  },
+  {
+    "Id": "ref-4",
+    "CompanyName": "TEMSAN",
+    "WebsiteLink": "https://www.temsan.gov.tr/",
+    "LogoPath": "/images/temsan.png",
+    "OrderIndex": 4
+  },
+  {
+    "Id": "ref-d9e5fa1f",
+    "CompanyName": "Petkim",
+    "WebsiteLink": "https://www.petkim.com.tr/",
+    "LogoPath": "/images/ref_ref-d9e5fa1f_petkim.webp",
+    "OrderIndex": 5
+  },
+  {
+    "Id": "ref-0a12a0f3",
+    "CompanyName": "GAMA",
+    "WebsiteLink": "https://holding.gama.com.tr/tr/",
+    "LogoPath": "/images/ref_ref-0a12a0f3_gama.webp",
+    "OrderIndex": 6
+  },
+  {
+    "Id": "ref-e4f3d7a0",
+    "CompanyName": "ENERYA",
+    "WebsiteLink": "https://www.enerya.com.tr/",
+    "LogoPath": "/images/ref_ref-e4f3d7a0_eenrya.png",
+    "OrderIndex": 7
+  },
+  {
+    "Id": "ref-a9652be0",
+    "CompanyName": "Eren Enerji",
+    "WebsiteLink": "https://www.erenenerji.com.tr/",
+    "LogoPath": "/images/ref_ref-a9652be0_eren_enerji_logo.jpg",
+    "OrderIndex": 8
+  }
+]

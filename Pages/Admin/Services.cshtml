@@ -1,0 +1,226 @@
+@page
+@* Admin Hizmet Yönetimi sayfası: Hizmet içeriklerinin eklenmesi, düzenlenmesi ve silinmesini sağlar. *@
+@model HmKorozyon.Pages.Admin.ServicesModel
+@{
+    ViewData["Title"] = "Hizmet Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success" style="background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80;">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Message"]
+    </div>
+}
+
+@if (Model.Action == "list")
+{
+    <div class="admin-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="text-admin-text m-0"><i class="fas fa-cogs me-2 text-primary"></i> Hizmet Listesi</h5>
+            <a href="?Action=add" class="btn btn-admin-primary">
+                <i class="fas fa-plus me-2"></i> Yeni Hizmet Ekle
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-borderless align-middle">
+                <thead>
+                    <tr>
+                        <th width="80">Görsel</th>
+                        <th>Hizmet Adı</th>
+                        <th>Açıklama</th>
+                        <th>Türü</th>
+                        <th>Kategori</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Services)
+                    {
+                        <tr style="border-bottom: 1px solid var(--admin-border);">
+                            <td>
+                                @if (!string.IsNullOrEmpty(s.ImagePath))
+                                {
+                                    <div style="width: 50px; height: 50px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; border: 1px solid var(--admin-border);">
+                                        <img src="@s.ImagePath" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                                    </div>
+                                }
+                                else if (!string.IsNullOrEmpty(s.IconClass))
+                                {
+                                    <div style="width: 50px; height: 50px; border-radius: 8px; background: rgba(100,255,218,0.1); color: var(--admin-secondary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                        <i class="@s.IconClass"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td class="fw-bold">@s.Name</td>
+                            <td class="text-truncate" style="max-width: 250px; color: var(--admin-text-muted);">@s.Description</td>
+                            <td>
+                                @if(s.IsDynamic)
+                                {
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success">Dinamik Şablon</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info">Statik Sayfa</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary bg-opacity-10 text-admin-text-muted border border-secondary border-opacity-25">
+                                    @(Model.Categories.FirstOrDefault(c => c.Id == s.Category)?.Name ?? "Belirlenmemiş")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="?Action=edit&EditId=@s.Id" class="btn btn-sm btn-outline-info me-2" title="Düzenle">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                @if(s.IsDynamic)
+                                {
+                                    <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Bu hizmeti silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="DeleteId" value="@s.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (Model.Action == "add" || Model.Action == "edit")
+{
+    <div class="admin-card">
+        <h5 class="text-admin-text mb-4 border-bottom pb-3" style="border-color: var(--admin-border) !important;">
+            <i class="fas @(Model.Action == "add" ? "fa-plus-circle text-success" : "fa-edit text-info") me-2"></i> 
+            @(Model.Action == "add" ? "Yeni Hizmet Ekle" : $"Düzenleniyor: {Model.CurrentService.Name}")
+        </h5>
+
+        <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
+            <input type="hidden" name="Action" value="@Model.Action" />
+            <input type="hidden" name="CurrentService.Id" value="@Model.CurrentService.Id" />
+            <input type="hidden" name="CurrentService.ImagePath" value="@Model.CurrentService.ImagePath" />
+            <input type="hidden" name="CurrentService.LinkUrl" value="@Model.CurrentService.LinkUrl" />
+            <input type="hidden" name="CurrentService.IsDynamic" value="true" />
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Hizmet Adı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="CurrentService.Name" value="@Model.CurrentService.Name" required />
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-info">EN - Hizmet Adı</label>
+                            <input type="text" class="form-control" name="CurrentService.Name_EN" value="@Model.CurrentService.Name_EN" />
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12 mb-4">
+                            <label class="form-label">Hizmet Kategorisi (Mega Menü Sütun Grubu) <span class="text-danger">*</span></label>
+                            <select class="form-select" name="CurrentService.Category" required>
+                                <option value="">Kategori Seçin...</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id" selected="@(Model.CurrentService.Category == cat.Id)">@cat.Name</option>
+                                }
+                            </select>
+                            <small class="text-muted">Bu seçim hizmetin üst menüdeki hangi başlık altında listeleneceğini belirler.</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Kısa Açıklama (Hizmetler Menüsünde Görünür)</label>
+                            <textarea class="form-control" name="CurrentService.Description" rows="3">@Model.CurrentService.Description</textarea>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-info">EN - Kısa Açıklama</label>
+                            <textarea class="form-control" name="CurrentService.Description_EN" rows="3">@Model.CurrentService.Description_EN</textarea>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-success" style="background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80;">
+                        <i class="fas fa-magic me-2"></i> Bu hizmet web sitenizde <code>/Hizmet/...</code> adresi üzerinden dinamik olarak yansıtılacaktır. İşlemlerinizin ardından hizmetin web tarafındaki linki de güncellenir.
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">Hizmet Görseli</label>
+                        
+                        @if(!string.IsNullOrEmpty(Model.CurrentService.ImagePath))
+                        {
+                            <div class="mb-3 p-2 text-center" style="background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed var(--admin-border);">
+                                <img src="@Model.CurrentService.ImagePath" style="max-width: 100%; max-height: 150px; object-fit: contain;" />
+                            </div>
+                        }
+
+                        <input type="file" class="form-control" name="ImageFile" accept="image/*" />
+                        <small class="text-muted d-block mt-2">Görsel seçerseniz mevcut görselin üzerine yazılır.</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Veya İkon Sınıfı (Örn: fas fa-water)</label>
+                        <input type="text" class="form-control" name="CurrentService.IconClass" value="@Model.CurrentService.IconClass" placeholder="fas fa-water" />
+                        <small class="text-muted d-block mt-2">Görsel yoksa FontAwesome ikonu gösterilir.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Hizmet Web Sayfası İçeriği (TR)</label>
+                        <textarea id="summernote" name="CurrentService.PageContent">@Model.CurrentService.PageContent</textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-info">English Service Web Page Content (EN)</label>
+                        <textarea id="summernote_en" name="CurrentService.PageContent_EN">@Model.CurrentService.PageContent_EN</textarea>
+                    </div>
+                </div>
+                <div class="col-12 mt-2">
+                    <small class="text-muted d-block">Zengin metin editöründe hizmet sayfasının orta sağ kısmında yer alacak açıklama, özellik, paragraf metinlerinizi işleyebilirsiniz.</small>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                <a href="?Action=list" class="btn btn-outline-secondary me-2 px-4">İptal</a>
+                <button type="submit" class="btn btn-admin-primary px-5">
+                    <i class="fas fa-save me-2"></i> Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var summernoteOptions = {
+                height: 400,
+                minHeight: null,
+                maxHeight: null,
+                focus: false,
+                toolbar: [
+                  ['style', ['style']],
+                  ['font', ['bold', 'underline', 'clear']],
+                  ['color', ['color']],
+                  ['para', ['ul', 'ol', 'paragraph']],
+                  ['table', ['table']],
+                  ['insert', ['link', 'picture', 'video']],
+                  ['view', ['fullscreen', 'codeview', 'help']]
+                ]
+            };
+            
+            $('#summernote').summernote(summernoteOptions);
+            $('#summernote_en').summernote(summernoteOptions);
+        });
+    </script>
+}

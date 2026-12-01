@@ -1,0 +1,26 @@
+[
+  {
+    "Id": "abc123d456",
+    "Title": "Katodik Koruma Sistemleri Nedir?",
+    "Title_EN": "What is Cathodic Protection Systems?",
+    "Summary": "Korozyon kontrolünde en etkili yöntemlerden biri olan katodik koruma sistemlerinin çalışma prensipleri ve uygulama alanları hakkında detaylı bilgiler.",
+    "Summary_EN": "Detailed information about the working principles and application areas of cathodic protection systems, one of the most effective methods in corrosion control.",
+    "Content": "<p>Katodik koruma, metalleri korozyondan korumak için kullanılan elektrokimyasal bir yöntemdir. Bu makalede endüstriyel tesislerde, boru hatlarında ve deniz yapılarında katodik korumanın önemi üzerinde duracağız.</p>",
+    "Content_EN": "<p>Cathodic protection is an electrochemical method used to protect metals from corrosion. In this article, we will focus on the importance of cathodic protection in industrial facilities, pipelines, and marine structures.</p>",
+    "ImagePath": "",
+    "CreatedAt": "2026-06-11T10:00:00+03:00",
+    "IsPublished": true
+  },
+  {
+    "Id": "xyz987f654",
+    "Title": "2026 Sektör Değerlendirme Raporu",
+    "Title_EN": "2026 Industry Assessment Report",
+    "Summary": "Mühendislik ve korozyon sektöründeki 2026 yılı gelişmelerini, yeni teknolojileri ve HM Korozyon'un gelecek vizyonunu değerlendirdik.",
+    "Summary_EN": "We evaluated the 2026 developments in the engineering and corrosion sector, new technologies, and HM Korozyon's future vision.",
+    "Content": "<p>Yeni teknolojilerin hızla geliştiği bu dönemde, malzeme bilimi ve korozyon önleme sistemleri de büyük bir dönüşüm yaşıyor. HM Korozyon olarak AR-GE yatırımlarımıza hız vererek sektöre öncülük etmeye devam ediyoruz.</p>",
+    "Content_EN": "<p>In this period where new technologies are developing rapidly, material science and corrosion prevention systems are also undergoing a major transformation. As HM Korozyon, we continue to lead the sector by accelerating our R&D investments.</p>",
+    "ImagePath": "",
+    "CreatedAt": "2026-06-10T14:30:00+03:00",
+    "IsPublished": true
+  }
+]

@@ -1,0 +1,134 @@
+@page
+@* Admin Hizmet Kategorileri sayfası: Hizmet gruplarının ve kategorilerinin yönetilmesini sağlar. *@
+@model HmKorozyon.Pages.Admin.ServiceCategoriesModel
+@{
+    ViewData["Title"] = "Hizmet Kategorileri";
+    Layout = "_AdminLayout";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success" style="background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80;">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Message"]
+    </div>
+}
+
+@if (Model.Action == "list")
+{
+    <div class="admin-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="text-admin-text m-0"><i class="fas fa-sitemap me-2 text-primary"></i> Hizmet Grupları</h5>
+            <a href="?Action=add" class="btn btn-admin-primary">
+                <i class="fas fa-plus me-2"></i> Yeni Grup Ekle
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-borderless align-middle">
+                <thead>
+                    <tr>
+                        <th width="80">İkon</th>
+                        <th>Grup Adı (TR)</th>
+                        <th>Group Name (EN)</th>
+                        <th>Kimlik (ID)</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <tr style="border-bottom: 1px solid var(--admin-border);">
+                            <td>
+                                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(100,255,218,0.1); color: var(--admin-secondary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                    <i class="@(string.IsNullOrEmpty(cat.IconClass) ? "fas fa-cogs" : cat.IconClass)"></i>
+                                </div>
+                            </td>
+                            <td class="fw-bold">@cat.Name</td>
+                            <td class="text-admin-muted">@cat.Name_EN</td>
+                            <td><code class="text-info">@cat.Id</code></td>
+                            <td class="text-end">
+                                <a href="?Action=edit&EditId=@cat.Id" class="btn btn-sm btn-outline-info me-2" title="Düzenle">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Bu grubu silmek istediğinize emin misiniz? Bu gruba ait hizmetler \'Belirlenmemiş\' olarak güncellenecektir.');">
+                                    <input type="hidden" name="DeleteId" value="@cat.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (Model.Action == "add" || Model.Action == "edit")
+{
+    <div class="admin-card">
+        <h5 class="text-admin-text mb-4 border-bottom pb-3" style="border-color: var(--admin-border) !important;">
+            <i class="fas @(Model.Action == "add" ? "fa-plus-circle text-success" : "fa-edit text-info") me-2"></i> 
+            @(Model.Action == "add" ? "Yeni Grup Ekle" : $"Düzenleniyor: {Model.CurrentCategory.Name}")
+        </h5>
+
+        <form method="post" asp-page-handler="Save">
+            <input type="hidden" name="Action" value="@Model.Action" />
+            <input type="hidden" name="CurrentCategory.Id" value="@Model.CurrentCategory.Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Grup Adı (TR) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="CurrentCategory.Name" value="@Model.CurrentCategory.Name" required />
+                </div>
+                <div class="col-md-6 mb-4">
+                    <label class="form-label text-info">Group Name (EN) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="CurrentCategory.Name_EN" value="@Model.CurrentCategory.Name_EN" required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">İkon Sınıfı (FontAwesome)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--admin-border) !important;">
+                            <i id="icon-preview" class="@(string.IsNullOrEmpty(Model.CurrentCategory.IconClass) ? "fas fa-cogs" : Model.CurrentCategory.IconClass) text-admin-secondary"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="icon-input" name="CurrentCategory.IconClass" value="@Model.CurrentCategory.IconClass" placeholder="fas fa-ship" />
+                    </div>
+                </div>
+                
+                @if(Model.Action == "add")
+                {
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Kimlik / Slug (Opsiyonel)</label>
+                        <input type="text" class="form-control" name="CurrentCategory.Id" placeholder="Örn: pipelines" />
+                        <small class="text-muted">Boş bırakırsanız otomatik oluşturulur.</small>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-4 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                <a href="?Action=list" class="btn btn-outline-secondary me-2 px-4">İptal</a>
+                <button type="submit" class="btn btn-admin-primary px-5">
+                    <i class="fas fa-save me-2"></i> Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#icon-input').on('input', function() {
+                var iconVal = $(this).val();
+                if(iconVal) {
+                    $('#icon-preview').attr('class', iconVal + ' text-admin-secondary');
+                } else {
+                    $('#icon-preview').attr('class', 'fas fa-cogs text-admin-secondary');
+                }
+            });
+        });
+    </script>
+}

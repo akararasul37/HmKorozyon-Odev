@@ -1,0 +1,34 @@
+@page
+@* Trafo Redresör Üniteleri ürün bilgi sayfası: Dış akım kaynaklı katodik koruma trafo redresörlerini tanıtır. *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Trafo Redresör Üniteleri";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="prod-tr-title">TRAFO REDRESÖR ÜNİTELERİ</h2>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-12 text-center">
+                <p class="lead mb-4 text-muted" data-lang="prod-tr-long">Trafo Redresör teknik dökümanını aşağıda inceleyebilirsiniz.</p>
+                
+                 <div class="ratio ratio-16x9" style="min-height: 800px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                    <iframe src="/pdf/emc.pdf" 
+                            title="Trafo Redresör" 
+                            style="width: 100%; height: 100%;" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="mt-4">
+                     <a href="/pdf/emc.pdf" target="_blank" class="c-btn c-btn-primary">
+                        <i class="fas fa-download"></i> <span data-lang="btn-download-datasheet">Teknik Döküman İndir (PDF)</span>
+                     </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

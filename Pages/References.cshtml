@@ -1,0 +1,178 @@
+@page
+@* Referanslarımız sayfası: Çalışılan firma logolarını ve web sitesi bağlantılarını listeler (wwwroot/data/references.json). *@
+@model IndexModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Referanslarımız";
+    
+    var path = System.IO.Path.Combine(Env.WebRootPath, "data", "references.json");
+    List<HmKorozyon.Pages.Admin.ReferenceItem> references = new();
+    if (System.IO.File.Exists(path))
+    {
+        var json = System.IO.File.ReadAllText(path);
+        references = System.Text.Json.JsonSerializer.Deserialize<List<HmKorozyon.Pages.Admin.ReferenceItem>>(json)?.OrderBy(r => r.OrderIndex).ToList() ?? new();
+    }
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section references-section" style="padding-bottom: 80px;">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="nav-references">REFERANSLARIMIZ</h2>
+        </div>
+        
+        @if(references.Any())
+        {
+            <div class="ref-carousel-section" data-aos="fade-up" data-aos-delay="200">
+                <button class="ref-carousel-control prev" id="refPrevBtn"><i class="fas fa-chevron-left"></i></button>
+                <div class="ref-carousel-container">
+                    <div class="ref-carousel-track" id="refCarouselTrack">
+                        @foreach (var r in references)
+                        {
+                            <div class="ref-card">
+                                <a href="@r.WebsiteLink" target="_blank" title="@r.CompanyName">
+                                    <img src="@(r.LogoPath)?v=@DateTime.Now.Ticks" class="client-logo" alt="@r.CompanyName">
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <button class="ref-carousel-control next" id="refNextBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted py-5">Henüz referans eklenmemiş.</div>
+        }
+    </div>
+
+    <style>
+        .ref-carousel-section {
+            position: relative;
+            padding: 20px 60px;
+            margin: 0 auto;
+        }
+        .ref-carousel-container {
+            overflow: hidden;
+            border-radius: 12px;
+            padding: 10px 0;
+        }
+        .ref-carousel-track {
+            display: flex;
+            gap: 30px;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            align-items: center;
+        }
+        .ref-card {
+            flex: 0 0 calc((100% - 120px) / 5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 120px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            transition: transform 0.3s ease;
+            box-sizing: border-box;
+        }
+        .ref-card img {
+            max-width: 150px;
+            max-height: 80px;
+            object-fit: contain;
+        }
+        .ref-card:hover {
+            transform: scale(1.1);
+        }
+        .ref-carousel-control {
+            background: white !important;
+            border: 1px solid rgba(0,0,0,0.1) !important;
+            color: var(--secondary-color) !important;
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 50% !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1) !important;
+            transition: all 0.3s ease !important;
+        }
+        .ref-carousel-control.prev { left: 10px !important; }
+        .ref-carousel-control.next { right: 10px !important; }
+        .ref-carousel-control:hover {
+            background: var(--secondary-color) !important;
+            color: white !important;
+            border-color: transparent !important;
+        }
+
+        @@media (max-width: 992px) { .ref-card { flex: 0 0 calc((100% - 90px) / 4); } }
+        @@media (max-width: 768px) { .ref-card { flex: 0 0 calc((100% - 60px) / 3); } }
+        @@media (max-width: 480px) { .ref-card { flex: 0 0 calc((100% - 30px) / 2); } }
+        
+        [data-theme="dark"] .ref-carousel-control { background: #1a2736 !important; border-color: #2c3e50 !important; color: white !important; }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const refTrack = document.getElementById('refCarouselTrack');
+            if (!refTrack) return;
+            const refCards = refTrack.children;
+            const refNext = document.getElementById('refNextBtn');
+            const refPrev = document.getElementById('refPrevBtn');
+            
+            if (refCards.length === 0) return;
+
+            let refIndex = 0;
+            const refTotal = refCards.length;
+            
+            function getRefVisible() {
+                if (window.innerWidth > 992) return 5;
+                if (window.innerWidth > 768) return 4;
+                if (window.innerWidth > 480) return 3;
+                return 2;
+            }
+
+            function updateRefCarousel() {
+                const vis = getRefVisible();
+                
+                if(refTotal <= vis) {
+                    refTrack.style.transform = `translateX(0px)`;
+                    refTrack.style.justifyContent = 'center';
+                    if (refNext) refNext.style.display = 'none';
+                    if (refPrev) refPrev.style.display = 'none';
+                    return; 
+                } else {
+                    refTrack.style.justifyContent = 'flex-start';
+                    if (refNext) refNext.style.display = 'flex';
+                    if (refPrev) refPrev.style.display = 'flex';
+                }
+                
+                // Gap is 30px
+                const cardWidth = refCards[0].offsetWidth + 30; 
+                
+                if (refIndex > refTotal - vis) {
+                    refIndex = 0;
+                } else if (refIndex < 0) {
+                    refIndex = refTotal - vis;
+                }
+                refTrack.style.transform = `translateX(-${refIndex * cardWidth}px)`;
+            }
+
+            refNext.addEventListener('click', () => { refIndex++; updateRefCarousel(); resetRefSlide(); });
+            refPrev.addEventListener('click', () => { refIndex--; updateRefCarousel(); resetRefSlide(); });
+
+            let refAuto = setInterval(() => { refIndex++; updateRefCarousel(); }, 4000);
+            function resetRefSlide() {
+                clearInterval(refAuto);
+                refAuto = setInterval(() => { refIndex++; updateRefCarousel(); }, 4000);
+            }
+            window.addEventListener('resize', updateRefCarousel);
+            setTimeout(updateRefCarousel, 100);
+        });
+    </script>
+</section>

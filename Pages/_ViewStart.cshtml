@@ -1,0 +1,20 @@
+@* Razor başlangıç dosyası: Tüm sayfalar için varsayılan şablonu (_Layout) ve genel e-posta gibi ortak ayarları yükler. *@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    Layout = "_Layout";
+
+    var globalPath = System.IO.Path.Combine(Env.WebRootPath, "data", "global.json");
+    string globalEmail = "info@hmkorozyon.com";
+    if (System.IO.File.Exists(globalPath))
+    {
+        try {
+            var globalJson = System.IO.File.ReadAllText(globalPath);
+            var globalData = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, string>>(globalJson);
+            if (globalData != null && globalData.ContainsKey("Email"))
+            {
+                globalEmail = globalData["Email"];
+            }
+        } catch {}
+    }
+    ViewData["GlobalEmail"] = globalEmail;
+}

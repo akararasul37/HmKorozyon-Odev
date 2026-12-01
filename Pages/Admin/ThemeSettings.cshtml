@@ -1,0 +1,1357 @@
+@page
+@* Admin Tema Ayarları sayfası: Sitenin renk paleti, tema ve görsel stil ayarlarını yönetir. *@
+@model HmKorozyon.Pages.Admin.ThemeSettingsModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Tema Ayarları";
+    Layout = "_AdminLayout";
+    
+    var lightThemes = Model.Settings.Themes.Where(t => t.Type == "light").ToList();
+    var darkThemes = Model.Settings.Themes.Where(t => t.Type == "dark").ToList();
+}
+
+<style>
+    /* ===== THEME SETTINGS PAGE STYLES ===== */
+    .ts-page { padding: 0; }
+    
+    /* Header */
+    .ts-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 36px; flex-wrap: wrap; gap: 16px;
+        padding-bottom: 20px; border-bottom: 2px solid var(--admin-border);
+    }
+    .ts-header-left h2 { margin: 0 0 4px 0; font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .ts-header-left h2 i { color: var(--admin-secondary); }
+    .ts-header-left p { margin: 0; font-size: 0.85rem; color: var(--admin-text-muted); }
+    .ts-header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .ts-header-actions .btn { border-radius: 10px; font-weight: 600; padding: 10px 18px; font-size: 0.85rem; transition: all 0.3s ease; }
+    .ts-header-actions .btn-primary { box-shadow: 0 4px 15px rgba(13,110,253,0.25); }
+    .ts-header-actions .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,110,253,0.35); }
+    
+    /* Alert messages */
+    .ts-alert {
+        border: none; border-radius: 12px; padding: 14px 20px;
+        font-weight: 500; display: flex; align-items: center; gap: 10px;
+        margin-bottom: 24px; animation: tsFadeIn 0.5s ease;
+    }
+    .ts-alert-success { background: rgba(74,222,128,0.12); color: #22c55e; }
+    .ts-alert-error { background: rgba(239,68,68,0.12); color: #ef4444; }
+    
+    /* Section headers */
+    .ts-section-header {
+        display: flex; align-items: center; gap: 12px;
+        margin-bottom: 20px; padding: 14px 20px;
+        background: rgba(74,222,128,0.04); border-radius: 12px;
+        border: 1px solid var(--admin-border);
+    }
+    .ts-section-header i { font-size: 1.4rem; }
+    .ts-section-header h4 { margin: 0; font-weight: 700; font-size: 1.1rem; }
+    .ts-section-header .ts-badge {
+        background: var(--admin-secondary); color: #000; font-size: 0.7rem;
+        padding: 4px 12px; border-radius: 20px; font-weight: 700; margin-left: auto;
+    }
+    
+    /* Theme Cards Grid */
+    .ts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; margin-bottom: 48px; }
+    
+    .ts-card {
+        background: var(--admin-panel); border: 2px solid var(--admin-border);
+        border-radius: 18px; overflow: hidden; transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+        position: relative;
+    }
+    .ts-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(0,0,0,0.12); }
+    [data-theme="dark"] .ts-card:hover { box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+    .ts-card.ts-active { border-color: var(--admin-secondary); box-shadow: 0 0 0 1px var(--admin-secondary); }
+    .ts-card.ts-active::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, var(--admin-secondary), rgba(74,222,128,0.4));
+        z-index: 2;
+    }
+    
+    .ts-card-palette {
+        height: 72px; display: flex; position: relative; overflow: hidden;
+    }
+    .ts-card-palette div {
+        flex: 1; transition: flex 0.4s cubic-bezier(0.4,0,0.2,1);
+        position: relative;
+    }
+    .ts-card-palette div::after {
+        content: attr(title); position: absolute; bottom: 4px; left: 50%;
+        transform: translateX(-50%); font-size: 0; color: white;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.6); transition: all 0.3s ease;
+        opacity: 0; white-space: nowrap; font-weight: 600;
+    }
+    .ts-card-palette:hover div:hover { flex: 3; }
+    .ts-card-palette:hover div:hover::after { font-size: 0.6rem; opacity: 1; }
+    
+    .ts-card-body { padding: 20px; }
+    .ts-card-name {
+        font-weight: 700; font-size: 1.1rem; margin-bottom: 6px;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .ts-card-type {
+        font-size: 0.78rem; color: var(--admin-text-muted);
+        display: flex; align-items: center; gap: 6px;
+    }
+    
+    .ts-card-active-badge {
+        background: var(--admin-secondary); color: #000; font-size: 0.62rem;
+        padding: 3px 10px; border-radius: 10px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.5px;
+        animation: tsPulse 2s ease-in-out infinite;
+    }
+    @@keyframes tsPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+    
+    .ts-card-actions {
+        display: flex; gap: 8px; margin-top: 16px; padding-top: 16px;
+        border-top: 1px solid var(--admin-border); flex-wrap: wrap;
+    }
+    .ts-card-actions .btn {
+        font-size: 0.76rem; padding: 7px 14px; border-radius: 8px;
+        font-weight: 600; transition: all 0.2s ease;
+    }
+    .ts-card-actions .btn:hover { transform: translateY(-1px); }
+    
+    /* Empty state */
+    .ts-empty {
+        text-align: center; padding: 40px 20px; color: var(--admin-text-muted);
+        border: 2px dashed var(--admin-border); border-radius: 16px; margin-bottom: 48px;
+    }
+    .ts-empty i { font-size: 2rem; margin-bottom: 10px; opacity: 0.4; }
+    .ts-empty p { margin: 0; font-size: 0.9rem; }
+    
+    /* ===== EDITOR MODAL ===== */
+    .ts-editor-modal .modal-dialog { max-width: 95vw; margin: 1vh auto; }
+    .ts-editor-modal .modal-content {
+        height: 96vh;
+        background: var(--admin-panel) !important; border-radius: 20px !important;
+        border: 1px solid var(--admin-border) !important;
+        overflow: hidden;
+    }
+    .ts-editor-modal .modal-content form {
+        display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden;
+    }
+    .ts-editor-header {
+        padding: 16px 24px; border-bottom: 1px solid var(--admin-border);
+        display: flex; align-items: center; justify-content: space-between;
+        flex-shrink: 0;
+    }
+    .ts-editor-header h5 { margin: 0; font-weight: 800; font-size: 1.1rem; }
+    .ts-editor-body {
+        flex: 1; display: flex; overflow: hidden; min-height: 0;
+    }
+    
+    /* Left panel — color editors */
+    .ts-left-panel {
+        width: 480px; min-width: 480px; overflow-y: auto; overflow-x: hidden;
+        border-right: 1px solid var(--admin-border); padding: 0;
+    }
+    .ts-left-panel::-webkit-scrollbar { width: 6px; }
+    .ts-left-panel::-webkit-scrollbar-thumb { background: var(--admin-border); border-radius: 3px; }
+    
+    /* Right panel — preview */
+    .ts-right-panel { flex: 1; display: flex; flex-direction: column; padding: 16px; min-width: 0; }
+    
+    /* Name/Type row */
+    .ts-name-row {
+        display: flex; gap: 12px; padding: 16px 20px;
+        border-bottom: 1px solid var(--admin-border); background: rgba(0,0,0,0.02);
+        flex-shrink: 0;
+    }
+    [data-theme="dark"] .ts-name-row { background: rgba(255,255,255,0.02); }
+    .ts-name-row .form-group { flex: 1; min-width: 0; }
+    .ts-name-row .form-group label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--admin-text-muted); margin-bottom: 4px; display: block; }
+    .ts-name-row .form-group input, .ts-name-row .form-group select {
+        padding: 8px 12px !important; font-size: 0.9rem; border-radius: 8px; width: 100%;
+    }
+    
+    /* Accordion categories */
+    .ts-accordion { }
+    .ts-accordion-item { border-bottom: 1px solid var(--admin-border); overflow: hidden; }
+    .ts-accordion-btn {
+        width: 100%; display: flex; align-items: center; gap: 12px;
+        padding: 14px 20px; background: transparent; border: none;
+        cursor: pointer; color: var(--admin-text); font-weight: 700;
+        font-size: 0.92rem; transition: all 0.2s ease; text-align: left;
+    }
+    .ts-accordion-btn:hover { background: rgba(74,222,128,0.05); }
+    .ts-accordion-btn .ts-acc-icon {
+        width: 32px; height: 32px; border-radius: 8px;
+        background: rgba(74,222,128,0.1); display: flex;
+        align-items: center; justify-content: center; font-size: 0.9rem;
+        color: var(--admin-secondary); flex-shrink: 0;
+    }
+    .ts-accordion-btn .ts-acc-text { flex: 1; min-width: 0; overflow: hidden; }
+    .ts-accordion-btn .ts-acc-text > span:first-child {
+        display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ts-accordion-btn .ts-acc-arrow {
+        flex-shrink: 0; margin-left: 8px; transition: transform 0.3s ease;
+        color: var(--admin-text-muted); font-size: 0.8rem;
+    }
+    .ts-accordion-btn.active .ts-acc-arrow { transform: rotate(180deg); }
+    .ts-accordion-btn .ts-acc-desc {
+        font-size: 0.72rem; font-weight: 400; color: var(--admin-text-muted);
+        display: block; margin-top: 2px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ts-accordion-body {
+        max-height: 0; overflow: hidden; padding: 0 20px;
+        transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1), padding 0.35s ease;
+    }
+    .ts-accordion-body.active {
+        max-height: 2000px; padding: 8px 20px 20px 20px;
+        overflow: visible;
+    }
+    
+    /* Color input row */
+    .ts-color-row {
+        display: flex; align-items: center; gap: 10px;
+        padding: 8px 0; border-bottom: 1px dashed rgba(128,128,128,0.15);
+    }
+    .ts-color-row:last-child { border-bottom: none; }
+    .ts-color-swatch {
+        width: 36px; height: 36px; border-radius: 8px;
+        border: 2px solid var(--admin-border); cursor: pointer;
+        flex-shrink: 0; position: relative; overflow: hidden;
+    }
+    .ts-color-swatch input[type="color"] {
+        position: absolute; top: -8px; left: -8px;
+        width: 52px; height: 52px; border: none; cursor: pointer;
+        padding: 0; background: none;
+    }
+    .ts-color-info { flex: 1; min-width: 0; overflow: hidden; }
+    .ts-color-label {
+        font-size: 0.82rem; font-weight: 600; color: var(--admin-text);
+        display: flex; align-items: center; gap: 6px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ts-color-label .ts-tip {
+        width: 16px; height: 16px; border-radius: 50%;
+        background: var(--admin-border); color: var(--admin-text-muted);
+        font-size: 0.6rem; display: inline-flex; align-items: center;
+        justify-content: center; cursor: help; flex-shrink: 0;
+        position: relative;
+    }
+    .ts-color-label .ts-tip:hover::after {
+        content: attr(data-tip); position: absolute; bottom: 120%; left: 50%;
+        transform: translateX(-50%); background: var(--admin-text);
+        color: var(--admin-bg); padding: 6px 10px; border-radius: 8px;
+        font-size: 0.7rem; z-index: 999;
+        font-weight: 400; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        max-width: 260px; white-space: normal; text-align: center;
+        line-height: 1.4;
+    }
+    .ts-color-hex {
+        width: 80px; min-width: 80px; font-family: 'Outfit', monospace; font-size: 0.75rem;
+        padding: 4px 8px !important; border-radius: 6px; text-transform: uppercase;
+        text-align: center; font-weight: 600; flex-shrink: 0;
+    }
+    .ts-color-reset {
+        width: 28px; height: 28px; min-width: 28px; border-radius: 6px;
+        border: 1px solid var(--admin-border); background: transparent;
+        color: var(--admin-text-muted); font-size: 0.7rem; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s; flex-shrink: 0;
+    }
+    .ts-color-reset:hover { background: rgba(239,68,68,0.1); color: #ef4444; border-color: #ef4444; }
+    
+    /* Contrast indicator */
+    .ts-contrast {
+        font-size: 0.65rem; font-weight: 600; padding: 1px 6px;
+        border-radius: 4px; margin-left: 6px;
+    }
+    .ts-contrast-good { background: rgba(74,222,128,0.15); color: #22c55e; }
+    .ts-contrast-warn { background: rgba(251,191,36,0.15); color: #f59e0b; }
+    .ts-contrast-bad { background: rgba(239,68,68,0.15); color: #ef4444; }
+    
+    /* Preview panel */
+    .ts-preview-toolbar {
+        display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .ts-preview-toolbar .btn-group .btn {
+        font-size: 0.78rem; padding: 6px 14px; font-weight: 600;
+    }
+    .ts-preview-frame {
+        flex: 1; border: 2px solid var(--admin-border); border-radius: 12px;
+        overflow: hidden; position: relative; background: #111; min-height: 0;
+    }
+    .ts-preview-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+    .ts-preview-overlay {
+        position: absolute; inset: 0; display: flex; align-items: center;
+        justify-content: center; background: rgba(0,0,0,0.6);
+        transition: opacity 0.4s; z-index: 5;
+    }
+    .ts-preview-overlay.loaded { opacity: 0; pointer-events: none; }
+    
+    /* Editor footer */
+    .ts-editor-footer {
+        padding: 14px 24px; border-top: 1px solid var(--admin-border);
+        display: flex; align-items: center; justify-content: space-between;
+        flex-shrink: 0; gap: 10px;
+    }
+    .ts-editor-footer .ts-footer-left { display: flex; gap: 10px; }
+    .ts-editor-footer .ts-footer-right { display: flex; gap: 10px; }
+
+    /* Import modal */
+    .ts-import-area {
+        width: 100%; min-height: 200px; font-family: monospace; font-size: 0.85rem;
+        border-radius: 10px; resize: vertical;
+    }
+    
+    /* Animations */
+    @@keyframes tsFadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Responsive */
+    @@media (max-width: 1200px) {
+        .ts-left-panel { width: 400px; min-width: 400px; }
+    }
+    @@media (max-width: 991px) {
+        .ts-editor-body { flex-direction: column; }
+        .ts-left-panel { width: 100%; min-width: 100%; max-height: 50vh; border-right: none; border-bottom: 1px solid var(--admin-border); }
+        .ts-right-panel { min-height: 40vh; }
+        .ts-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="ts-page">
+    <!-- Header -->
+    <div class="ts-header">
+        <div class="ts-header-left">
+            <h2><i class="fas fa-palette"></i> Tema Ayarları</h2>
+            <p>Sitenizin görünümünü özelleştirin, yeni temalar oluşturun ve yönetin.</p>
+        </div>
+        <div class="ts-header-actions">
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="fas fa-file-import me-1"></i> İçe Aktar
+            </button>
+            <button type="button" class="btn btn-primary" onclick="openThemeEditor()">
+                <i class="fas fa-plus me-1"></i> Yeni Tema Oluştur
+            </button>
+        </div>
+    </div>
+    
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="ts-alert ts-alert-success">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="ts-alert ts-alert-error">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- LIGHT THEMES -->
+    <div class="ts-section-header">
+        <i class="fas fa-sun" style="color: #f59e0b;"></i>
+        <h4>Aydınlık Temalar</h4>
+        <span class="ts-badge">@lightThemes.Count tema</span>
+    </div>
+    <div class="ts-grid">
+        @foreach (var t in lightThemes)
+        {
+            var isActive = Model.Settings.ActiveLightThemeId == t.Id;
+            <div class="ts-card @(isActive ? "ts-active" : "")">
+                <div class="ts-card-palette">
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BgTopbar) ? "#e9ecef" : t.Colors.BgTopbar)" title="Üst Bar"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BgHeader) ? "#f8f9fa" : t.Colors.BgHeader)" title="Header"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BtnPrimaryBg) ? "#154081" : t.Colors.BtnPrimaryBg)" title="Birincil Buton"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BtnSecondaryBg) ? "#192a3d" : t.Colors.BtnSecondaryBg)" title="İkincil Buton"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.LogoAccentColor) ? "#192a3d" : t.Colors.LogoAccentColor)" title="Logo Vurgu"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BgFooter) ? "#e9ecef" : t.Colors.BgFooter)" title="Footer"></div>
+                </div>
+                <div class="ts-card-body">
+                    <div class="ts-card-name">
+                        @t.Name
+                        @if (isActive) { <span class="ts-card-active-badge">✓ Aktif</span> }
+                    </div>
+                    <div class="ts-card-type"><i class="fas fa-sun me-1" style="color:#f59e0b;"></i> Aydınlık Mod</div>
+                    <div class="ts-card-actions">
+                        @if (!isActive)
+                        {
+                            <form method="post" asp-page-handler="SetActiveTheme" class="d-inline">
+                                <input type="hidden" name="themeId" value="@t.Id" />
+                                <input type="hidden" name="themeType" value="light" />
+                                <button type="submit" class="btn btn-outline-success btn-sm"><i class="fas fa-check me-1"></i>Aktif Yap</button>
+                            </form>
+                        }
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                data-id="@t.Id" data-name="@t.Name" data-type="@t.Type"
+                                data-colors='@Html.Raw(JsonSerializer.Serialize(t.Colors))'
+                                onclick="editThemeFromData(this)">
+                            <i class="fas fa-edit me-1"></i>Düzenle
+                        </button>
+                        <form method="post" asp-page-handler="DuplicateTheme" class="d-inline">
+                            <input type="hidden" name="sourceId" value="@t.Id" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-copy me-1"></i>Kopyala</button>
+                        </form>
+                        <a href="/Admin/ThemeSettings?handler=ExportTheme&themeId=@t.Id" class="btn btn-outline-info btn-sm" title="JSON olarak indir">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        @if (t.Id != "default-light")
+                        {
+                            <form method="post" asp-page-handler="DeleteTheme" class="d-inline" onsubmit="return confirm('Bu temayı silmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="deleteId" value="@t.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- DARK THEMES -->
+    <div class="ts-section-header">
+        <i class="fas fa-moon" style="color: #818cf8;"></i>
+        <h4>Karanlık Temalar</h4>
+        <span class="ts-badge">@darkThemes.Count tema</span>
+    </div>
+    <div class="ts-grid">
+        @foreach (var t in darkThemes)
+        {
+            var isActive = Model.Settings.ActiveDarkThemeId == t.Id;
+            <div class="ts-card @(isActive ? "ts-active" : "")">
+                <div class="ts-card-palette">
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BgTopbar) ? "#0a121e" : t.Colors.BgTopbar)" title="Üst Bar"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BgHeader) ? "#070d1c" : t.Colors.BgHeader)" title="Header"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BtnPrimaryBg) ? "#523a32" : t.Colors.BtnPrimaryBg)" title="Birincil Buton"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BtnSecondaryBg) ? "#334155" : t.Colors.BtnSecondaryBg)" title="İkincil Buton"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.LogoAccentColor) ? "#ffffff" : t.Colors.LogoAccentColor)" title="Logo Vurgu"></div>
+                    <div style="background:@(string.IsNullOrEmpty(t.Colors.BgFooter) ? "#1e293b" : t.Colors.BgFooter)" title="Footer"></div>
+                </div>
+                <div class="ts-card-body">
+                    <div class="ts-card-name">
+                        @t.Name
+                        @if (isActive) { <span class="ts-card-active-badge">✓ Aktif</span> }
+                    </div>
+                    <div class="ts-card-type"><i class="fas fa-moon me-1" style="color:#818cf8;"></i> Karanlık Mod</div>
+                    <div class="ts-card-actions">
+                        @if (!isActive)
+                        {
+                            <form method="post" asp-page-handler="SetActiveTheme" class="d-inline">
+                                <input type="hidden" name="themeId" value="@t.Id" />
+                                <input type="hidden" name="themeType" value="dark" />
+                                <button type="submit" class="btn btn-outline-success btn-sm"><i class="fas fa-check me-1"></i>Aktif Yap</button>
+                            </form>
+                        }
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                data-id="@t.Id" data-name="@t.Name" data-type="@t.Type"
+                                data-colors='@Html.Raw(JsonSerializer.Serialize(t.Colors))'
+                                onclick="editThemeFromData(this)">
+                            <i class="fas fa-edit me-1"></i>Düzenle
+                        </button>
+                        <form method="post" asp-page-handler="DuplicateTheme" class="d-inline">
+                            <input type="hidden" name="sourceId" value="@t.Id" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="fas fa-copy me-1"></i>Kopyala</button>
+                        </form>
+                        <a href="/Admin/ThemeSettings?handler=ExportTheme&themeId=@t.Id" class="btn btn-outline-info btn-sm" title="JSON olarak indir">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        @if (t.Id != "default-dark")
+                        {
+                            <form method="post" asp-page-handler="DeleteTheme" class="d-inline" onsubmit="return confirm('Bu temayı silmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="deleteId" value="@t.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ===== IMPORT MODAL ===== -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-file-import me-2"></i>Tema İçe Aktar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="ImportTheme">
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Dışa aktarılmış bir tema JSON dosyasının içeriğini aşağıya yapıştırın.
+                    </p>
+                    <textarea name="importJson" class="form-control ts-import-area" placeholder='{"Name":"Tema Adı","Type":"light","Colors":{...}}'></textarea>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-file-import me-1"></i> İçe Aktar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== THEME EDITOR MODAL ===== -->
+<div class="modal fade ts-editor-modal" id="editorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="SaveTheme" id="themeForm">
+                <!-- Header -->
+                <div class="ts-editor-header">
+                    <h5 id="editorTitle"><i class="fas fa-palette me-2"></i>Tema Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <!-- Body -->
+                <div class="ts-editor-body">
+                    <!-- LEFT: Controls -->
+                    <div class="ts-left-panel">
+                        <input type="hidden" asp-for="EditTheme.Id" id="themeId" />
+
+                        <!-- Name / Type row -->
+                        <div class="ts-name-row">
+                            <div class="form-group">
+                                <label>Tema Adı</label>
+                                <input type="text" asp-for="EditTheme.Name" id="themeName" class="form-control" required placeholder="Örn: Modern Kurumsal" />
+                            </div>
+                            <div class="form-group" style="max-width:160px;">
+                                <label>Mod Tipi</label>
+                                <select asp-for="EditTheme.Type" id="themeType" class="form-select">
+                                    <option value="light">☀️ Aydınlık</option>
+                                    <option value="dark">🌙 Karanlık</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Accordion Categories -->
+                        <div class="ts-accordion" id="colorAccordion">
+
+                            <!-- 1. GENEL GÖRÜNÜM -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn active" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">🎨</span>
+                                    <span class="ts-acc-text"><span>Genel Görünüm</span><span class="ts-acc-desc">Sayfa arka planı, metin rengi, kenarlıklar, ikonlar</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body active">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgBody" id="cBgBody" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Sayfa Arka Planı <span class="ts-tip" data-tip="Sitenin tüm sayfalarının genel arka plan rengi">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgBody_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgBody"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextBody" id="cTextBody" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Gövde Metin Rengi <span class="ts-tip" data-tip="Paragraf ve genel metin renkleri">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextBody_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextBody"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BorderColor" id="cBorderColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Kenarlık Rengi <span class="ts-tip" data-tip="Kartlar, inputlar ve ayırıcı çizgilerin rengi">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBorderColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBorderColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgSecondary" id="cBgSecondary" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">İkincil Arkaplan <span class="ts-tip" data-tip="Alternatif bölüm arka planları (çift/tek sıralı bölümler)">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgSecondary_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgSecondary"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgDark" id="cBgDark" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Koyu Alan Arka Planı <span class="ts-tip" data-tip="Koyu renkli bölümlerin arka plan rengi">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgDark_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgDark"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.IconColor" id="cIconColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">İkon Renkleri <span class="ts-tip" data-tip="Genel ikon renkleri (telefon, email vs.)">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cIconColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cIconColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.HoverPrimary" id="cHoverPrimary" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Ana Hover Rengi <span class="ts-tip" data-tip="Fare ile üzerine gelindiğinde kullanılan vurgu rengi">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cHoverPrimary_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cHoverPrimary"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.LinkColor" id="cLinkColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Link Rengi <span class="ts-tip" data-tip="Metin içindeki bağlantıların rengi">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cLinkColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cLinkColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.LinkHoverColor" id="cLinkHoverColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info">
+                                            <div class="ts-color-label">Link Hover Rengi <span class="ts-tip" data-tip="Bağlantıların üzerine gelindiğinde rengi">?</span></div>
+                                        </div>
+                                        <input type="text" class="form-control ts-color-hex" id="cLinkHoverColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cLinkHoverColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. ÜST BAR & LOGO -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">📌</span>
+                                    <span class="ts-acc-text"><span>Üst Bar & Logo</span><span class="ts-acc-desc">Topbar, header arka planı, logo renkleri</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgTopbar" id="cBgTopbar" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Üst Bar Arka Planı <span class="ts-tip" data-tip="Sayfanın en üstündeki ince bilgi çubuğunun arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgTopbar_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgTopbar"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextTopbar" id="cTextTopbar" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Üst Bar Metin <span class="ts-tip" data-tip="Telefon, sosyal medya ikonları ve üst bar yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextTopbar_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextTopbar"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgHeader" id="cBgHeader" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Header Arka Planı <span class="ts-tip" data-tip="Logo ve ana menünün bulunduğu bölümün arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgHeader_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgHeader"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextHeader" id="cTextHeader" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Header/Logo Ana Renk <span class="ts-tip" data-tip="'HM KOROZYON' yazısının ve header metinlerinin ana rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextHeader_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextHeader"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.LogoAccentColor" id="cLogoAccentColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Logo Vurgu Rengi <span class="ts-tip" data-tip="'KOROZYON' kelimesindeki vurgu rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cLogoAccentColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cLogoAccentColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.HeaderSubtitleColor" id="cHeaderSubtitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Logo Alt Başlık <span class="ts-tip" data-tip="'MÜHENDİSLİK MÜŞAVİRLİK...' yazısının rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cHeaderSubtitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cHeaderSubtitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.HeaderBorderColor" id="cHeaderBorderColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Header Alt Çizgi <span class="ts-tip" data-tip="Header'ın altındaki ince renkli çizgi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cHeaderBorderColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cHeaderBorderColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. NAVİGASYON MENÜSÜ -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">🧭</span>
+                                    <span class="ts-acc-text"><span>Navigasyon Menüsü</span><span class="ts-acc-desc">Menü renkleri, hover efektleri, dropdown</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextNav" id="cTextNav" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Ana Menü Yazı Rengi <span class="ts-tip" data-tip="ANA SAYFA, HAKKIMIZDA gibi üst menü yazılarının rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextNav_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextNav"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgMenu" id="cBgMenu" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Açılır Menü Arka Planı <span class="ts-tip" data-tip="Dropdown/mega menü açılınca görülen arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgMenu_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgMenu"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextMenu" id="cTextMenu" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Açılır Menü Yazı <span class="ts-tip" data-tip="Dropdown/mega menü içindeki alt maddelerin yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextMenu_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextMenu"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.MenuHoverBg" id="cMenuHoverBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Menü Hover Arka Plan <span class="ts-tip" data-tip="Menü maddelerinin üzerine gelindiğinde arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cMenuHoverBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cMenuHoverBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.MenuHoverText" id="cMenuHoverText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Menü Hover Yazı <span class="ts-tip" data-tip="Menü maddelerinin üzerine gelindiğinde yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cMenuHoverText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cMenuHoverText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.NavActiveColor" id="cNavActiveColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Aktif Menü Rengi <span class="ts-tip" data-tip="Bulunduğunuz sayfanın menüdeki vurgu rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cNavActiveColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cNavActiveColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.MenuTitleColor" id="cMenuTitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Mega Menü Başlık <span class="ts-tip" data-tip="Mega menüdeki kategori başlıklarının rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cMenuTitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cMenuTitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. ANA GÖRSEL (HERO/SLIDER) -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">🖼️</span>
+                                    <span class="ts-acc-text"><span>Ana Görsel (Hero/Slider)</span><span class="ts-acc-desc">Slider arka planı, başlık ve alt yazı renkleri</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgHero" id="cBgHero" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Hero Arka Planı <span class="ts-tip" data-tip="Slider/ana görsel alanının arka plan rengi (görsel yoksa görünür)">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgHero_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgHero"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextHero" id="cTextHero" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Hero Başlık Rengi <span class="ts-tip" data-tip="Slider üzerindeki 'HM KOROZYON' ana başlığın rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextHero_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextHero"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.HeroSubtitleColor" id="cHeroSubtitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Hero Alt Yazı Rengi <span class="ts-tip" data-tip="Slider üzerindeki açıklama metninin rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cHeroSubtitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cHeroSubtitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. BUTONLAR -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">🔘</span>
+                                    <span class="ts-acc-text"><span>Butonlar</span><span class="ts-acc-desc">Birincil ve ikincil buton renkleri</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <p class="text-muted small mb-2"><strong>Birincil Buton</strong> — "İncele", "Hizmetlerimiz" gibi ana eylem butonları</p>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BtnPrimaryBg" id="cBtnPrimaryBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Buton Arka Plan <span class="ts-tip" data-tip="Ana butonların arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBtnPrimaryBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBtnPrimaryBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BtnPrimaryText" id="cBtnPrimaryText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Buton Yazı <span class="ts-tip" data-tip="Ana butonların yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBtnPrimaryText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBtnPrimaryText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BtnPrimaryHoverBg" id="cBtnPrimaryHoverBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Hover Arka Plan <span class="ts-tip" data-tip="Fare ile üzerine gelindiğindeki arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBtnPrimaryHoverBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBtnPrimaryHoverBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BtnPrimaryHoverText" id="cBtnPrimaryHoverText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Hover Yazı <span class="ts-tip" data-tip="Fare ile üzerine gelindiğindeki yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBtnPrimaryHoverText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBtnPrimaryHoverText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <hr class="my-2" style="border-color: var(--admin-border);" />
+                                    <p class="text-muted small mb-2"><strong>İkincil Buton</strong> — Yardımcı eylem butonları</p>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BtnSecondaryBg" id="cBtnSecondaryBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Buton Arka Plan <span class="ts-tip" data-tip="İkincil butonların arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBtnSecondaryBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBtnSecondaryBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BtnSecondaryText" id="cBtnSecondaryText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Buton Yazı <span class="ts-tip" data-tip="İkincil butonların yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBtnSecondaryText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBtnSecondaryText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. KARTLAR & İÇERİK -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">🃏</span>
+                                    <span class="ts-acc-text"><span>Kartlar & İçerik</span><span class="ts-acc-desc">Ürün kartları, bölüm başlıkları, breadcrumb</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgCard" id="cBgCard" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Kart Arka Planı <span class="ts-tip" data-tip="Ürün kartları ve bilgi kutularının arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgCard_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgCard"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.CardTitleColor" id="cCardTitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Kart Başlık Rengi <span class="ts-tip" data-tip="Ürün/hizmet kartlarındaki başlık yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cCardTitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cCardTitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.CardHoverBg" id="cCardHoverBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Kart Hover Arka Plan <span class="ts-tip" data-tip="Kartın üzerine gelindiğindeki arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cCardHoverBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cCardHoverBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.SectionTitleColor" id="cSectionTitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Bölüm Başlık Rengi <span class="ts-tip" data-tip="'ÜRÜNLERİMİZ', 'HİZMETLERİMİZ' gibi bölüm başlıklarının rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cSectionTitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cSectionTitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.SectionSubtitleColor" id="cSectionSubtitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Bölüm Alt Başlık <span class="ts-tip" data-tip="Bölüm başlıklarının altındaki açıklama metni rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cSectionSubtitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cSectionSubtitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgServices" id="cBgServices" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Hizmetler Bölüm Arka Planı <span class="ts-tip" data-tip="Hizmetler bölümünün arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgServices_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgServices"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <hr class="my-2" style="border-color: var(--admin-border);" />
+                                    <p class="text-muted small mb-2"><strong>Breadcrumb</strong> — Sayfa yol göstericisi</p>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BreadcrumbBg" id="cBreadcrumbBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Breadcrumb Arka Plan <span class="ts-tip" data-tip="Sayfa yol göstericisinin arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBreadcrumbBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBreadcrumbBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BreadcrumbText" id="cBreadcrumbText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Breadcrumb Yazı <span class="ts-tip" data-tip="Sayfa yol göstericisinin yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBreadcrumbText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBreadcrumbText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BreadcrumbActiveText" id="cBreadcrumbActiveText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Breadcrumb Aktif <span class="ts-tip" data-tip="Aktif sayfanın breadcrumb yazı rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBreadcrumbActiveText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBreadcrumbActiveText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 7. FORM ALANLARI -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">📝</span>
+                                    <span class="ts-acc-text"><span>Form Alanları</span><span class="ts-acc-desc">İletişim formu, input ve select alanları</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.InputBg" id="cInputBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Input Arka Plan <span class="ts-tip" data-tip="Metin kutuları ve form alanlarının arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cInputBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cInputBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.InputText" id="cInputText" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Input Yazı Rengi <span class="ts-tip" data-tip="Form alanlarına yazılan metnin rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cInputText_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cInputText"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.InputBorder" id="cInputBorder" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Input Kenarlık <span class="ts-tip" data-tip="Form alanlarının çerçeve/kenarlık rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cInputBorder_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cInputBorder"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.InputFocusBorder" id="cInputFocusBorder" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Input Odak Kenarlık <span class="ts-tip" data-tip="Form alanına tıklanıp aktif olduğunda kenarlık rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cInputFocusBorder_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cInputFocusBorder"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 8. ALT KISIM (FOOTER) -->
+                            <div class="ts-accordion-item">
+                                <button type="button" class="ts-accordion-btn" onclick="toggleAccordion(this)">
+                                    <span class="ts-acc-icon">🦶</span>
+                                    <span class="ts-acc-text"><span>Alt Kısım (Footer)</span><span class="ts-acc-desc">Footer arka plan, başlık, link ve çizgi renkleri</span></span>
+                                    <i class="fas fa-chevron-down ts-acc-arrow"></i>
+                                </button>
+                                <div class="ts-accordion-body">
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.BgFooter" id="cBgFooter" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Arka Planı <span class="ts-tip" data-tip="Sayfanın en altındaki footer alanının arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cBgFooter_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cBgFooter"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.TextFooter" id="cTextFooter" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Metin <span class="ts-tip" data-tip="Footer'daki genel metin ve iletişim bilgilerinin rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cTextFooter_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cTextFooter"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterTitleColor" id="cFooterTitleColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Başlık <span class="ts-tip" data-tip="'Şirketimiz', 'Ürünler' gibi footer bölüm başlıklarının rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterTitleColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterTitleColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterLinkColor" id="cFooterLinkColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Link Rengi <span class="ts-tip" data-tip="Footer'daki bağlantıların (linkler) rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterLinkColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterLinkColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterBorderColor" id="cFooterBorderColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Üst Çizgi <span class="ts-tip" data-tip="Footer'ın üst kısmındaki ayırıcı çizgi rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterBorderColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterBorderColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterBottomBorderColor" id="cFooterBottomBorderColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Alt Çizgi <span class="ts-tip" data-tip="'Tüm Hakları Saklıdır' bölümünün üst çizgi rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterBottomBorderColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterBottomBorderColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterLogoMainColor" id="cFooterLogoMainColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Logo Ana Renk <span class="ts-tip" data-tip="Footer'daki logonun ilk kelime rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterLogoMainColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterLogoMainColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterLogoAccentColor" id="cFooterLogoAccentColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Logo Vurgu <span class="ts-tip" data-tip="Footer'daki logonun ikinci kelime rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterLogoAccentColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterLogoAccentColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterSocialBg" id="cFooterSocialBg" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Sosyal İkon Arka Planı <span class="ts-tip" data-tip="Footer sosyal medya butonlarının arka plan rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterSocialBg_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterSocialBg"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterSocialColor" id="cFooterSocialColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Sosyal İkon Rengi <span class="ts-tip" data-tip="Footer sosyal medya butonlarının iç ikon rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterSocialColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterSocialColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                    <div class="ts-color-row">
+                                        <div class="ts-color-swatch"><input type="color" asp-for="EditTheme.Colors.FooterBottomTextColor" id="cFooterBottomTextColor" class="preview-trigger" /></div>
+                                        <div class="ts-color-info"><div class="ts-color-label">Footer Alt Yazı <span class="ts-tip" data-tip="'Tüm Hakları Saklıdır' yazısının rengi">?</span></div></div>
+                                        <input type="text" class="form-control ts-color-hex" id="cFooterBottomTextColor_hex" />
+                                        <button type="button" class="ts-color-reset" title="Sıfırla" data-target="cFooterBottomTextColor"><i class="fas fa-undo"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Preview -->
+                    <div class="ts-right-panel">
+                        <div class="ts-preview-toolbar">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary active" onclick="setPreviewMode('mobile', this)"><i class="fas fa-mobile-alt me-1"></i>Mobil</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setPreviewMode('pc', this)"><i class="fas fa-desktop me-1"></i>Masaüstü</button>
+                            </div>
+                            <a href="/" target="_blank" class="btn btn-outline-secondary btn-sm ms-auto"><i class="fas fa-external-link-alt me-1"></i>Siteyi Aç</a>
+                        </div>
+                        <div class="ts-preview-frame" id="previewWrapper">
+                            <div id="previewScaler" style="width:100%; height:100%; transform-origin:top left; transition: transform 0.3s ease;">
+                                <iframe id="sitePreviewFrame" src="/" style="width:100%; height:100%; border:none;"></iframe>
+                            </div>
+                            <div class="ts-preview-overlay" id="previewOverlay">
+                                <div class="spinner-border text-light" role="status"><span class="visually-hidden">Yükleniyor...</span></div>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <small class="text-muted"><i class="fas fa-magic me-1"></i>Renkleri değiştirdiğinizde önizleme <strong>anında</strong> güncellenir</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="ts-editor-footer">
+                    <div class="ts-footer-left">
+                        <button type="button" class="btn btn-outline-warning btn-sm" onclick="resetAllToDefaults()">
+                            <i class="fas fa-undo me-1"></i>Varsayılana Dön
+                        </button>
+                    </div>
+                    <div class="ts-footer-right">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">İptal</button>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Temayı Kaydet</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var editorModal, siteIframe;
+
+        // CSS variable map
+        const colorMap = {
+            'cBgBody': '--bg-body', 'cTextBody': '--text-body', 'cBgDark': '--bg-dark',
+            'cBgSecondary': '--bg-secondary', 'cBgServices': '--bg-services', 'cBgCard': '--bg-card',
+            'cBorderColor': '--border-color', 'cBgTopbar': '--bg-topbar', 'cTextTopbar': '--text-topbar',
+            'cBgFooter': '--bg-footer', 'cTextFooter': '--text-footer', 'cBgHeader': '--bg-header',
+            'cTextHeader': '--text-header', 'cBgMenu': '--bg-menu', 'cTextMenu': '--text-menu',
+            'cTextNav': '--text-nav', 'cBgHero': '--bg-hero', 'cTextHero': '--text-hero',
+            'cHeroSubtitleColor': '--hero-subtitle',
+            'cBtnPrimaryBg': '--btn-primary-bg', 'cBtnPrimaryText': '--btn-primary-text',
+            'cBtnPrimaryHoverBg': '--btn-primary-hover-bg', 'cBtnPrimaryHoverText': '--btn-primary-hover-text',
+            'cBtnSecondaryBg': '--btn-secondary-bg', 'cBtnSecondaryText': '--btn-secondary-text',
+            'cHoverPrimary': '--hover-primary', 'cLinkColor': '--link-color', 'cLinkHoverColor': '--link-hover-color',
+            'cMenuHoverBg': '--menu-hover-bg', 'cMenuHoverText': '--menu-hover-text',
+            'cNavActiveColor': '--nav-active-color', 'cCardTitleColor': '--card-title-color',
+            'cCardHoverBg': '--card-hover-bg', 'cIconColor': '--icon-color',
+            'cLogoAccentColor': '--logo-accent-color', 'cHeaderSubtitleColor': '--header-subtitle-color',
+            'cInputBg': '--input-bg', 'cInputText': '--input-text', 'cInputBorder': '--input-border',
+            'cInputFocusBorder': '--input-focus-border', 'cSectionTitleColor': '--section-title-color',
+            'cSectionSubtitleColor': '--section-subtitle-color', 'cHeaderBorderColor': '--header-border-color',
+            'cMenuTitleColor': '--menu-title-color', 'cFooterBorderColor': '--footer-border-color',
+            'cFooterBottomBorderColor': '--footer-bottom-border-color',
+            'cFooterTitleColor': '--footer-title-color', 'cFooterLinkColor': '--footer-link-color',
+            'cFooterLogoMainColor': '--footer-logo-main', 'cFooterLogoAccentColor': '--footer-logo-accent',
+            'cFooterSocialBg': '--footer-social-bg', 'cFooterSocialColor': '--footer-social-color',
+            'cFooterBottomTextColor': '--footer-bottom-text',
+            'cBreadcrumbBg': '--breadcrumb-bg', 'cBreadcrumbText': '--breadcrumb-text',
+            'cBreadcrumbActiveText': '--breadcrumb-active-text'
+        };
+
+        const lightDefaults = {
+            'cBgBody': '#f8f9fa', 'cTextBody': '#6a7281', 'cBgDark': '#f8f9fa', 'cBgSecondary': '#ffffff',
+            'cBgServices': '#f8f9fa', 'cBgCard': '#ffffff', 'cBorderColor': '#e0e0e0',
+            'cBgTopbar': '#e9ecef', 'cTextTopbar': '#192a3d', 'cBgFooter': '#e9ecef', 'cTextFooter': '#192a3d',
+            'cBgHeader': '#f8f9fa', 'cTextHeader': '#192a3d', 'cBgMenu': '#ffffff', 'cTextMenu': '#333333',
+            'cTextNav': '#192a3d', 'cBgHero': '#0a3663', 'cTextHero': '#ffffff', 'cHeroSubtitleColor': '#a0a0a0',
+            'cBtnPrimaryBg': '#154081', 'cBtnPrimaryText': '#ffffff', 'cBtnPrimaryHoverBg': '#b24d2e', 'cBtnPrimaryHoverText': '#ffffff',
+            'cBtnSecondaryBg': '#192a3d', 'cBtnSecondaryText': '#ffffff',
+            'cHoverPrimary': '#0b1622', 'cLinkColor': '#000000', 'cLinkHoverColor': '#192a3d',
+            'cMenuHoverBg': '#f8f9fa', 'cMenuHoverText': '#bb4a28', 'cNavActiveColor': '#bb4a28',
+            'cCardTitleColor': '#192a3d', 'cCardHoverBg': '#ffffff', 'cIconColor': '#000000',
+            'cLogoAccentColor': '#192a3d', 'cHeaderSubtitleColor': '#000000',
+            'cInputBg': '#ffffff', 'cInputText': '#333333', 'cInputBorder': '#e0e0e0', 'cInputFocusBorder': '#bf4622',
+            'cSectionTitleColor': '#192a3d', 'cSectionSubtitleColor': '#6a7281',
+            'cHeaderBorderColor': '#192a3d', 'cMenuTitleColor': '#192a3d',
+            'cFooterBorderColor': '#154081', 'cFooterBottomBorderColor': '#000000',
+            'cFooterTitleColor': '#192a3d', 'cFooterLinkColor': '#192a3d',
+            'cFooterLogoMainColor': '#192a3d', 'cFooterLogoAccentColor': '#192a3d', 'cFooterSocialBg': '#ffffff', 'cFooterSocialColor': '#192a3d',
+            'cFooterBottomTextColor': '#192a3d',
+            'cBreadcrumbBg': '#000000', 'cBreadcrumbText': '#6a7281', 'cBreadcrumbActiveText': '#192a3d'
+        };
+
+        const darkDefaults = {
+            'cBgBody': '#0f172a', 'cTextBody': '#94a3b8', 'cBgDark': '#0f172a', 'cBgSecondary': '#0f172a',
+            'cBgServices': '#151e29', 'cBgCard': '#1e293b', 'cBorderColor': '#334155',
+            'cBgTopbar': '#0a121e', 'cTextTopbar': '#e2e8f0', 'cBgFooter': '#1e293b', 'cTextFooter': '#e2e8f0',
+            'cBgHeader': '#070d1c', 'cTextHeader': '#ffffff', 'cBgMenu': '#1e293b', 'cTextMenu': '#d0dae7',
+            'cTextNav': '#ffffff', 'cBgHero': '#1e293b', 'cTextHero': '#ffffff', 'cHeroSubtitleColor': '#94a3b8',
+            'cBtnPrimaryBg': '#523a32', 'cBtnPrimaryText': '#ffffff', 'cBtnPrimaryHoverBg': '#814836', 'cBtnPrimaryHoverText': '#ffffff',
+            'cBtnSecondaryBg': '#334155', 'cBtnSecondaryText': '#ffffff',
+            'cHoverPrimary': '#e2e8f0', 'cLinkColor': '#ab877c', 'cLinkHoverColor': '#e2e8f0',
+            'cMenuHoverBg': '#666a70', 'cMenuHoverText': '#ababab', 'cNavActiveColor': '#cdbbb6',
+            'cCardTitleColor': '#e2e8f0', 'cCardHoverBg': '#1e293b', 'cIconColor': '#ffffff',
+            'cLogoAccentColor': '#ffffff', 'cHeaderSubtitleColor': '#94a3b8',
+            'cInputBg': '#1e293b', 'cInputText': '#e2e8f0', 'cInputBorder': '#334155', 'cInputFocusBorder': '#bb4a28',
+            'cSectionTitleColor': '#e2e8f0', 'cSectionSubtitleColor': '#94a3b8',
+            'cHeaderBorderColor': '#7a7a7a', 'cMenuTitleColor': '#e0e0e0',
+            'cFooterBorderColor': '#878787', 'cFooterBottomBorderColor': '#a6a6a6',
+            'cFooterTitleColor': '#e0e0e0', 'cFooterLinkColor': '#ab877c',
+            'cFooterLogoMainColor': '#ffffff', 'cFooterLogoAccentColor': '#ffffff', 'cFooterSocialBg': '#1a2736', 'cFooterSocialColor': '#ffffff',
+            'cFooterBottomTextColor': '#e2e8f0',
+            'cBreadcrumbBg': '#000000', 'cBreadcrumbText': '#94a3b8', 'cBreadcrumbActiveText': '#e2e8f0'
+        };
+
+        // Store defaults for reset per-field
+        let currentDefaults = {};
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var editorEl = document.getElementById('editorModal');
+            editorModal = new bootstrap.Modal(editorEl);
+            siteIframe = document.getElementById('sitePreviewFrame');
+
+            // Remove src so iframe doesn't load until modal opens
+            if (siteIframe) {
+                siteIframe.removeAttribute('src');
+            }
+
+            // Reload iframe each time modal is shown
+            editorEl.addEventListener('shown.bs.modal', function () {
+                var overlay = document.getElementById('previewOverlay');
+                overlay.classList.remove('loaded');
+                if (siteIframe) {
+                    siteIframe.onload = function () {
+                        overlay.classList.add('loaded');
+                        setTimeout(forceUpdateAllPreviews, 100);
+                    };
+                    siteIframe.src = '/';
+                }
+            });
+
+            // Map color IDs to query selectors to scroll to
+            const scrollToMap = {
+                // 1. Genel Görünüm
+                'cBgBody': 'body', 'cTextBody': 'body', 'cBgDark': '.bg-dark, footer', 'cBgSecondary': '.bg-secondary, section:nth-of-type(even)',
+                'cBorderColor': '.card, hr, .border', 'cIconColor': '.fas, .fab', 'cHoverPrimary': 'a, .btn', 'cLinkColor': 'a', 'cLinkHoverColor': 'a',
+                // 2. Üst Bar & Logo
+                'cBgTopbar': '.top-bar', 'cTextTopbar': '.top-bar',
+                'cBgHeader': '.navbar', 'cTextHeader': '.navbar', 'cLogoAccentColor': '.navbar-brand', 'cHeaderSubtitleColor': '.navbar-brand', 'cHeaderBorderColor': '.navbar',
+                // 3. Navigasyon Menüsü
+                'cTextNav': '.nav-link', 'cBgMenu': '.dropdown-menu, .mega-menu', 'cTextMenu': '.dropdown-menu, .mega-menu', 
+                'cMenuHoverBg': '.dropdown-item, .mega-menu a', 'cMenuHoverText': '.dropdown-item, .mega-menu a', 'cNavActiveColor': '.nav-link.active, .nav-item.active', 'cMenuTitleColor': '.mega-menu-title',
+                // 4. Ana Görsel
+                'cBgHero': '.hero, .carousel', 'cTextHero': '.hero, .carousel', 'cHeroSubtitleColor': '.hero p, .carousel p',
+                // 5. Butonlar
+                'cBtnPrimaryBg': '.btn-primary', 'cBtnPrimaryText': '.btn-primary', 'cBtnPrimaryHoverBg': '.btn-primary', 'cBtnPrimaryHoverText': '.btn-primary',
+                'cBtnSecondaryBg': '.btn-secondary, .btn-outline-primary', 'cBtnSecondaryText': '.btn-secondary, .btn-outline-primary',
+                // 6. Kartlar & İçerik
+                'cBgCard': '.card', 'cCardTitleColor': '.card-title, .card h3', 'cCardHoverBg': '.card',
+                'cSectionTitleColor': '.section-title, h2', 'cSectionSubtitleColor': '.section-subtitle, .lead', 'cBgServices': '#services, .services-section, section',
+                'cBreadcrumbBg': '.breadcrumb, .page-header', 'cBreadcrumbText': '.breadcrumb', 'cBreadcrumbActiveText': '.breadcrumb .active',
+                // 7. Form Alanları
+                'cInputBg': 'form input, .form-control', 'cInputText': 'form input, .form-control', 'cInputBorder': 'form input, .form-control', 'cInputFocusBorder': 'form input, .form-control',
+                // 8. Footer
+                'cBgFooter': 'footer', 'cTextFooter': 'footer', 'cFooterTitleColor': 'footer h5', 'cFooterLinkColor': 'footer a', 'cFooterBorderColor': 'footer', 'cFooterBottomBorderColor': 'footer .border-top',
+                'cFooterLogoMainColor': 'footer .footer-left span', 'cFooterLogoAccentColor': 'footer .footer-left span', 'cFooterSocialBg': 'footer .footer-social-icons a', 'cFooterSocialColor': 'footer .footer-social-icons a',
+                'cFooterBottomTextColor': 'footer .footer-bottom'
+            };
+
+            function scrollToPreviewElement(inputId) {
+                if (siteIframe && siteIframe.contentWindow && siteIframe.contentWindow.document) {
+                    const selector = scrollToMap[inputId];
+                    if (selector) {
+                        try {
+                            const el = siteIframe.contentWindow.document.querySelector(selector);
+                            if (el) {
+                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                
+                                // Optional: briefly highlight the element
+                                const oldOutline = el.style.outline;
+                                const oldTransition = el.style.transition;
+                                el.style.transition = 'outline 0.3s ease';
+                                el.style.outline = '3px solid var(--admin-secondary)';
+                                setTimeout(() => {
+                                    el.style.outline = oldOutline;
+                                    setTimeout(() => { el.style.transition = oldTransition; }, 300);
+                                }, 800);
+                            }
+                        } catch (e) { }
+                    }
+                }
+            }
+
+            // Bind color pickers
+            document.querySelectorAll('.preview-trigger').forEach(input => {
+                input.addEventListener('input', function (e) {
+                    updateLivePreview(e.target.id, e.target.value);
+                    syncHexField(e.target.id);
+                });
+                input.addEventListener('focus', function (e) {
+                    scrollToPreviewElement(e.target.id);
+                });
+                input.addEventListener('click', function (e) {
+                    scrollToPreviewElement(e.target.id);
+                });
+            });
+
+            // Bind hex text fields
+            document.querySelectorAll('.ts-color-hex').forEach(hexInput => {
+                hexInput.addEventListener('input', function () {
+                    let val = this.value.trim();
+                    if (!val.startsWith('#')) val = '#' + val;
+                    const colorId = this.id.replace('_hex', '');
+                    const colorInput = document.getElementById(colorId);
+                    if (colorInput && /^#[0-9A-Fa-f]{6}$/.test(val)) {
+                        colorInput.value = val;
+                        updateLivePreview(colorId, val);
+                    }
+                });
+                hexInput.addEventListener('focus', function () {
+                    const colorId = this.id.replace('_hex', '');
+                    scrollToPreviewElement(colorId);
+                });
+            });
+
+            // Bind reset buttons
+            document.querySelectorAll('.ts-color-reset').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const targetId = this.getAttribute('data-target');
+                    const defaultVal = currentDefaults[targetId] || '#000000';
+                    const colorInput = document.getElementById(targetId);
+                    if (colorInput) {
+                        colorInput.value = defaultVal;
+                        syncHexField(targetId);
+                        updateLivePreview(targetId, defaultVal);
+                    }
+                });
+            });
+
+            // Theme type change
+            document.getElementById('themeType').addEventListener('change', function () {
+                if (document.getElementById('themeId').value === '') {
+                    applyDefaults(this.value);
+                }
+            });
+        });
+
+        function syncHexField(colorId) {
+            const colorInput = document.getElementById(colorId);
+            const hexInput = document.getElementById(colorId + '_hex');
+            if (colorInput && hexInput) {
+                hexInput.value = colorInput.value.toUpperCase();
+            }
+        }
+
+        function syncAllHexFields() {
+            document.querySelectorAll('.preview-trigger').forEach(input => {
+                syncHexField(input.id);
+            });
+        }
+
+        function updateLivePreview(inputId, colorValue) {
+            if (colorMap[inputId] && siteIframe && siteIframe.contentWindow && siteIframe.contentWindow.document) {
+                try {
+                    siteIframe.contentWindow.document.documentElement.style.setProperty(colorMap[inputId], colorValue || '', 'important');
+                } catch (e) { }
+            }
+        }
+
+        function forceUpdateAllPreviews() {
+            document.querySelectorAll('.preview-trigger').forEach(input => {
+                updateLivePreview(input.id, input.value);
+            });
+        }
+
+        function applyDefaults(type) {
+            currentDefaults = (type === 'dark') ? { ...darkDefaults } : { ...lightDefaults };
+            for (let id in currentDefaults) {
+                let el = document.getElementById(id);
+                if (el) el.value = currentDefaults[id];
+            }
+            syncAllHexFields();
+            forceUpdateAllPreviews();
+        }
+
+        function resetAllToDefaults() {
+            if (confirm('Tüm renkleri varsayılan değerlere sıfırlamak istediğinize emin misiniz?')) {
+                const type = document.getElementById('themeType').value;
+                applyDefaults(type);
+            }
+        }
+
+        function openThemeEditor() {
+            document.getElementById('editorTitle').innerHTML = '<i class="fas fa-palette me-2"></i>Yeni Tema Oluştur';
+            document.getElementById('themeId').value = '';
+            document.getElementById('themeName').value = '';
+            document.getElementById('themeType').value = 'light';
+            applyDefaults('light');
+            editorModal.show();
+        }
+
+        function editThemeFromData(btn) {
+            const name = btn.getAttribute('data-name');
+            document.getElementById('editorTitle').innerHTML = '<i class="fas fa-palette me-2"></i>Düzenle: ' + name;
+            document.getElementById('themeId').value = btn.getAttribute('data-id');
+            document.getElementById('themeName').value = name;
+            document.getElementById('themeType').value = btn.getAttribute('data-type');
+
+            // Set defaults based on type for reset functionality
+            currentDefaults = (btn.getAttribute('data-type') === 'dark') ? { ...darkDefaults } : { ...lightDefaults };
+
+            let colors = JSON.parse(btn.getAttribute('data-colors') || '{}');
+            for (let key in colors) {
+                let inputId = 'c' + key;
+                let el = document.getElementById(inputId);
+                if (el) el.value = colors[key] || '#000000';
+            }
+            syncAllHexFields();
+            editorModal.show();
+        }
+
+        // Accordion toggle
+        function toggleAccordion(btn) {
+            const body = btn.nextElementSibling;
+            const isActive = body.classList.contains('active');
+            btn.classList.toggle('active', !isActive);
+            body.classList.toggle('active', !isActive);
+        }
+
+        // Preview mode
+        function setPreviewMode(mode, btn) {
+            const btns = btn.parentElement.querySelectorAll('.btn');
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const scaler = document.getElementById('previewScaler');
+            const wrapper = document.getElementById('previewWrapper');
+            if (!scaler || !wrapper) return;
+            if (mode === 'pc') {
+                scaler.style.width = '1440px';
+                scaler.style.height = '1440px';
+                const wrapperWidth = wrapper.offsetWidth || 400;
+                const scale = wrapperWidth / 1440;
+                scaler.style.transform = 'scale(' + scale + ')';
+                wrapper.style.height = (Math.min(1440 * scale, 800)) + 'px';
+            } else {
+                scaler.style.width = '100%';
+                scaler.style.height = '100%';
+                scaler.style.transform = 'scale(1)';
+                wrapper.style.height = '';
+            }
+        }
+
+        window.addEventListener('resize', function () {
+            const pcBtn = document.querySelector('.ts-preview-toolbar .btn-group .btn:nth-child(2)');
+            if (pcBtn && pcBtn.classList.contains('active')) {
+                setPreviewMode('pc', pcBtn);
+            }
+        });
+
+        // Contrast ratio calculation
+        function getContrastRatio(hex1, hex2) {
+            function hexToRgb(hex) {
+                const r = parseInt(hex.slice(1, 3), 16) / 255;
+                const g = parseInt(hex.slice(3, 5), 16) / 255;
+                const b = parseInt(hex.slice(5, 7), 16) / 255;
+                return [r, g, b].map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+            }
+            const [r1, g1, b1] = hexToRgb(hex1);
+            const [r2, g2, b2] = hexToRgb(hex2);
+            const l1 = 0.2126 * r1 + 0.7152 * g1 + 0.0722 * b1;
+            const l2 = 0.2126 * r2 + 0.7152 * g2 + 0.0722 * b2;
+            const lighter = Math.max(l1, l2);
+            const darker = Math.min(l1, l2);
+            return (lighter + 0.05) / (darker + 0.05);
+        }
+    </script>
+}

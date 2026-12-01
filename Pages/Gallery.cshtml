@@ -1,0 +1,199 @@
+
+@page
+@* Galeri sayfası: Firma, saha çalışmaları ve projelere ait fotoğraf galerisini listeler (wwwroot/data/gallery.json). *@
+@model HmKorozyon.Pages.GalleryModel
+@{
+    ViewData["Title"] = "Galeri";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container-custom">
+        <div class="section-title text-center" data-aos="fade-up">
+            <h2 data-lang="gallery-title">GALERİ</h2>
+            <p data-lang="gallery-subtitle" class="text-muted">Faaliyetlerimizden, projelerimizden ve üretim hatlarımızdan kareler.</p>
+        </div>
+        
+        <div class="row g-4 mt-2">
+            @if (Model.GalleryItems.Any())
+            {
+                foreach (var item in Model.GalleryItems)
+                {
+                    <div class="col-lg-4 col-md-6 col-sm-12" data-aos="zoom-in">
+                        <div class="gallery-card" onclick="openLightbox('@item.ImagePath', '@(string.IsNullOrEmpty(item.Title) ? "" : item.Title)')">
+                            <div class="gallery-img-wrapper">
+                                <img src="@item.ImagePath" alt="@item.Title" class="gallery-img" />
+                                <div class="gallery-overlay">
+                                    <div class="overlay-content">
+                                        <div class="icon-circle">
+                                            <i class="fas fa-expand"></i>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(item.Title))
+                                        {
+                                            <h5 class="gallery-title">
+                                                <span data-lang-tr="@item.Title" data-lang-en="@(string.IsNullOrEmpty(item.Title_EN) ? item.Title : item.Title_EN)">@item.Title</span>
+                                            </h5>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-images fa-3x text-muted mb-3" style="opacity: 0.5;"></i>
+                    <h4 class="text-muted" data-lang="no-gallery-items">Henüz galeriye görsel eklenmemiş.</h4>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-transparent border-0">
+            <div class="modal-header border-0 pb-0 justify-content-end position-absolute top-0 end-0 w-100" style="z-index: 1055;">
+                <button type="button" class="btn-close btn-close-white m-3" data-bs-dismiss="modal" aria-label="Close" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 15px; opacity: 1; transition: background-color 0.3s ease;"></button>
+            </div>
+            <div class="modal-body text-center p-0 position-relative">
+                <img id="lightboxImage" src="" class="img-fluid shadow-lg" style="max-height: 90vh; object-fit: contain; border-radius: 4px;" alt="">
+                <div id="lightboxTitleContainer" class="position-absolute bottom-0 start-50 translate-middle-x w-100 p-3" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); display: none;">
+                    <h5 id="lightboxTitle" class="text-white m-0 fw-bold" style="text-shadow: 0 2px 4px rgba(0,0,0,0.8);"></h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gallery-card {
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+    }
+
+    .gallery-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        border-color: var(--secondary-color);
+    }
+
+    .gallery-img-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 75%; /* 4:3 Aspect Ratio */
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .gallery-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .gallery-card:hover .gallery-img {
+        transform: scale(1.1);
+    }
+
+    .gallery-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to top, rgba(25, 42, 61, 0.9), rgba(25, 42, 61, 0.4));
+        opacity: 0;
+        transition: all 0.4s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .gallery-card:hover .gallery-overlay {
+        opacity: 1;
+    }
+
+    .overlay-content {
+        text-align: center;
+        transform: translateY(20px);
+        transition: transform 0.4s ease;
+    }
+
+    .gallery-card:hover .overlay-content {
+        transform: translateY(0);
+    }
+
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px auto;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .gallery-card:hover .icon-circle {
+        background: var(--secondary-color);
+        border-color: var(--secondary-color);
+        transform: scale(1.1);
+    }
+
+    .gallery-title {
+        color: white;
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 0 15px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .btn-close-white:hover {
+        background-color: var(--secondary-color) !important;
+    }
+    
+    [data-theme="dark"] .gallery-card {
+        background: #1a2736;
+    }
+</style>
+
+<script>
+    function openLightbox(imagePath, title) {
+        document.getElementById('lightboxImage').src = imagePath;
+        document.getElementById('lightboxImage').alt = title;
+        
+        const titleContainer = document.getElementById('lightboxTitleContainer');
+        const titleEl = document.getElementById('lightboxTitle');
+        
+        if (title && title.trim() !== '') {
+            titleEl.textContent = title;
+            titleContainer.style.display = 'block';
+        } else {
+            titleContainer.style.display = 'none';
+        }
+        
+        var modal = new bootstrap.Modal(document.getElementById('lightboxModal'));
+        modal.show();
+    }
+</script>

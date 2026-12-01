@@ -1,0 +1,67 @@
+{
+  "CompanyPresentationPdf": "/pdf/HM_CORROSION_COMPANY_PRESENTATION.pdf",
+  "CatalogPdf": "/pdf/HM_Katalog_20261127_085552.pdf",
+  "QualityPdf": "",
+  "CompanyPresentationPdfTr": null,
+  "CompanyPresentationPdfEn": "/pdf/HM_Firma_Tanitimi_en_20261127_112313_ebe8bfa1d5254e3894c4773ab22c8d58.pdf",
+  "CatalogPdfTr": null,
+  "CatalogPdfEn": null,
+  "QualityPdfTr": null,
+  "QualityPdfEn": null,
+  "QualityCertificates": [
+    {
+      "Id": "cert-1",
+      "Title": "ISO 9001:2015",
+      "Title_EN": "ISO 9001:2015",
+      "Description": "Kalite Yönetim Sistemi",
+      "Description_EN": "Quality Management System",
+      "FilePath": "/kalitebelgeleri/iso1.jpg",
+      "OrderIndex": 1
+    },
+    {
+      "Id": "cert-2",
+      "Title": "ISO 14001:2015",
+      "Title_EN": "ISO 14001:2015",
+      "Description": "Çevre Yönetim Sistemi",
+      "Description_EN": "Environmental Management System",
+      "FilePath": "/kalitebelgeleri/iso2.jpg",
+      "OrderIndex": 2
+    },
+    {
+      "Id": "cert-3",
+      "Title": "ISO 45001:2018",
+      "Title_EN": "ISO 45001:2018",
+      "Description": "İş Sağlığı ve Güvenliği",
+      "Description_EN": "Occupational Health and Safety",
+      "FilePath": "/kalitebelgeleri/iso3.jpg",
+      "OrderIndex": 3
+    },
+    {
+      "Id": "cert-4",
+      "Title": "EPDK",
+      "Title_EN": "EMRA",
+      "Description": "Yapım ve Hizmet Sertifikası",
+      "Description_EN": "Construction and Service Certificate",
+      "FilePath": "/kalitebelgeleri/epdk1.jpg",
+      "OrderIndex": 4
+    },
+    {
+      "Id": "cert-5",
+      "Title": "Marka Tescil",
+      "Title_EN": "Trademark Registration",
+      "Description": "HM KOROZYON",
+      "Description_EN": "HM CORROSION",
+      "FilePath": "/kalitebelgeleri/markat.jpg",
+      "OrderIndex": 5
+    },
+    {
+      "Id": "cert-6",
+      "Title": "Diğer Belgeler",
+      "Title_EN": "Other Certificates",
+      "Description": "Resmi ve Kurumsal",
+      "Description_EN": "Official and Corporate",
+      "FilePath": "/kalitebelgeleri/tru.jpg",
+      "OrderIndex": 6
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+@page
+@* Admin Gösterge Paneli (Dashboard): Yönetim panelinin ana özet ekranını ve hızlı istatistiklerini gösterir. *@
+@model HmKorozyon.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Gösterge Paneli";
+    Layout = "_AdminLayout";
+}
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="admin-card h-100 text-center">
+            <i class="fas fa-desktop fa-3x mb-3 text-info"></i>
+            <h4 class="text-admin-text mb-3">Sayfa Ayarları</h4>
+            <p class="text-admin-muted mb-4">Site içerisindeki tüm yazıları (Anasayfa, Hakkımızda vb.) ve bu sayfalardaki görselleri tek bir yerden hızlıca yönetin.</p>
+            <a asp-page="/Admin/Settings" class="btn btn-outline-info w-100">Ayarlara Git</a>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="admin-card h-100 text-center">
+            <i class="fas fa-box-open fa-3x mb-3 text-success"></i>
+            <h4 class="text-admin-text mb-3">Ürün Yönetimi</h4>
+            <p class="text-admin-muted mb-4">Mevcut 31 sabit ürünü düzenleyin veya yeni ekleyeceğiniz ürünlerin otomatik olarak oluşmasını sağlayın.</p>
+            <a asp-page="/Admin/Products" class="btn btn-outline-success w-100">Ürünleri Yönet</a>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="admin-card h-100 text-center">
+            <i class="fas fa-envelope fa-3x mb-3 text-warning"></i>
+            <h4 class="text-admin-text mb-3">Gelen Mesajlar</h4>
+            <p class="text-admin-muted mb-4">İletişim formundan müşterilerin size gönderdiği mesajları ve talepleri inceleyin.</p>
+            <a asp-page="/Admin/Inbox" class="btn btn-outline-warning w-100">Mesajları Oku</a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="admin-card h-100 text-center">
+            <i class="fas fa-blog fa-3x mb-3 text-primary"></i>
+            <h4 class="text-admin-text mb-3">Blog Yönetimi</h4>
+            <p class="text-admin-muted mb-4">Sitenize yeni makaleler ve haberler ekleyin, mevcut olanları düzenleyin.</p>
+            <a asp-page="/Admin/Blog" class="btn btn-outline-primary w-100">Blog Yazıları</a>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="admin-card h-100 text-center">
+            <i class="fas fa-images fa-3x mb-3 text-danger"></i>
+            <h4 class="text-admin-text mb-3">Galeri Yönetimi</h4>
+            <p class="text-admin-muted mb-4">Referans veya tanıtım amaçlı görselleri yükleyerek ziyaretçilerinize sunun.</p>
+            <a asp-page="/Admin/Gallery" class="btn btn-outline-danger w-100">Galeriye Git</a>
+        </div>
+    </div>
+</div>

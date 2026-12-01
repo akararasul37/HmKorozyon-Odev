@@ -1,0 +1,169 @@
+@page
+@* Kalite Belgeleri sayfası: Firmanın ISO, EPDK, marka tescil gibi sertifikalarını ve genel kalite PDF'ini sergiler (wwwroot/data/documents.json). *@
+@attribute [Microsoft.AspNetCore.Mvc.ResponseCache(NoStore = true, Location = Microsoft.AspNetCore.Mvc.ResponseCacheLocation.None)]
+@inject IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Kalite Belgeleri";
+    var docs = AboutDocumentsData.Load(Env.WebRootPath);
+    var pdf = docs.GetPdfPaths("quality");
+    var certificates = docs.QualityCertificates?.OrderBy(c => c.OrderIndex).ToList() ?? new List<CertificateItem>();
+
+    if (!certificates.Any())
+    {
+        certificates = new List<CertificateItem>
+        {
+            new CertificateItem { Id = "cert-1", Title = "ISO 9001:2015", Description = "Kalite Yönetim Sistemi", FilePath = "/kalitebelgeleri/iso1.jpg", OrderIndex = 1 },
+            new CertificateItem { Id = "cert-2", Title = "ISO 14001:2015", Description = "Çevre Yönetim Sistemi", FilePath = "/kalitebelgeleri/iso2.jpg", OrderIndex = 2 },
+            new CertificateItem { Id = "cert-3", Title = "ISO 45001:2018", Description = "İş Sağlığı ve Güvenliği", FilePath = "/kalitebelgeleri/iso3.jpg", OrderIndex = 3 },
+            new CertificateItem { Id = "cert-4", Title = "EPDK", Description = "Yapım ve Hizmet Sertifikası", FilePath = "/kalitebelgeleri/epdk1.jpg", OrderIndex = 4 },
+            new CertificateItem { Id = "cert-5", Title = "Marka Tescil", Description = "HM KOROZYON", FilePath = "/kalitebelgeleri/markat.jpg", OrderIndex = 5 },
+            new CertificateItem { Id = "cert-6", Title = "Diğer Belgeler", Description = "Resmi ve Kurumsal", FilePath = "/kalitebelgeleri/tru.jpg", OrderIndex = 6 }
+        };
+    }
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="menu-quality">KALİTE BELGELERİ</h2>
+        </div>
+        
+        <p class="lead text-center mb-4" data-lang="quality-desc">Firmamızın sahip olduğu kalite belgeleri ve sertifikaları aşağıda inceleyebilirsiniz.</p>
+
+        @if (pdf.Tr.Length > 0 || pdf.En.Length > 0)
+        {
+            <div class="text-center mb-5" data-pdf-tr="@pdf.Tr" data-pdf-en="@pdf.En" hidden="@(pdf.Tr.Length == 0)">
+                <div class="d-inline-flex flex-wrap gap-2 justify-content-center mb-4">
+                    <a data-pdf-download href="@pdf.Tr" target="_blank" rel="noopener" class="c-btn c-btn-primary">
+                        <i class="fas fa-file-pdf me-2"></i>
+                        <span data-tr="Kalite Belgeleri Dokümanını İndir (PDF)"
+                              data-en="Download Quality Documents (PDF)">Kalite Belgeleri Dokümanını İndir (PDF)</span>
+                    </a>
+                </div>
+
+                <div hidden class="ratio ratio-16x9 mb-5" style="max-height: 700px; min-height: 500px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                    <iframe data-pdf-preview title="Kalite Belgeleri" data-lang="menu-quality"
+                            style="width: 100%; height: 100%;" allowfullscreen></iframe>
+                </div>
+            </div>
+        }
+
+        <div class="row g-4 justify-content-center">
+            @foreach (var cert in certificates)
+            {
+                var isPdf = !string.IsNullOrEmpty(cert.FilePath) && cert.FilePath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+                <div class="col-md-6 col-lg-4">
+                    <div class="certificate-card" onclick="openCertModal('@cert.FilePath', '@cert.Title')">
+                        <div class="cert-img-wrapper">
+                            @if (isPdf)
+                            {
+                                <div class="text-center p-4">
+                                    <i class="fas fa-file-pdf fa-4x text-danger mb-2"></i>
+                                    <div class="small text-muted fw-bold">PDF Belgesi</div>
+                                </div>
+                            }
+                            else
+                            {
+                                <img src="@cert.FilePath" alt="@cert.Title">
+                            }
+                            <div class="overlay">
+                                <i class="fas @(isPdf ? "fa-external-link-alt" : "fa-search-plus")"></i>
+                                <span>@(isPdf ? "PDF'i Aç" : "Büyüt")</span>
+                            </div>
+                        </div>
+                        <div class="cert-info">
+                            <h5>@cert.Title</h5>
+                            <p>@cert.Description</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content text-center bg-transparent border-0">
+      <div class="modal-body p-0 position-relative">
+         <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close" style="z-index: 10; background-color: white; opacity: 1;"></button>
+        <img src="" id="modalImage" class="img-fluid rounded shadow-lg" alt="Full Screen">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openCertModal(src, title) {
+        if (!src) return;
+        if (src.toLowerCase().endsWith('.pdf')) {
+            window.open(src, '_blank');
+            return;
+        }
+        document.getElementById('modalImage').src = src;
+        var myModal = new bootstrap.Modal(document.getElementById('imageModal'), {});
+        myModal.show();
+    }
+</script>
+
+<style>
+    .certificate-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+    .certificate-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        border-color: var(--secondary-color);
+    }
+    .cert-img-wrapper {
+        height: 300px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        position: relative;
+    }
+    .cert-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 10px;
+        transition: 0.5s;
+    }
+    .certificate-card:hover .cert-img-wrapper img {
+        transform: scale(1.05);
+    }
+    .cert-info {
+        padding: 20px;
+        text-align: center;
+        border-top: 1px solid var(--border-color);
+    }
+    .cert-info h5 {
+        margin-bottom: 5px;
+        color: var(--primary-color);
+    }
+    [data-theme="dark"] .cert-info h5 { color: white; }
+    
+    .overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 600;
+        opacity: 0; transition: 0.3s;
+        flex-direction: column;
+    }
+    .certificate-card:hover .overlay { opacity: 1; }
+    .overlay i { font-size: 2rem; margin-bottom: 10px; }
+</style>

@@ -1,0 +1,247 @@
+@page
+@* Seminerler sayfası: Katodik koruma seminerleri, eğitimler ve etkinlikler hakkında bilgi verir. *@
+@{
+    ViewData["Title"] = "Katodik Koruma Seminerleri";
+}
+
+<section class="seminar-hero-header">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold text-dark" data-lang="seminar-main-title">Katodik Koruma Seminerleri</h1>
+        <div class="custom-title-line"></div>
+        <p class="lead text-muted mt-3 mx-auto" style="max-width: 800px;">
+            Sektörel gelişim ve teknik uzmanlık için profesyonel eğitim ve sertifikasyon programlarımızla teknik ekibinizin yetkinliğini arttırıyoruz.
+        </p>
+    </div>
+</section>
+
+<section class="seminars-detail-section pb-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Genel Açıklama -->
+                <div class="premium-glass-card mb-5 fade-up">
+                    <div class="card-p-header">
+                        <div class="header-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <h3 class="m-0 text-white fw-bold" data-lang="seminar-intro-title">Genel Açıklama</h3>
+                    </div>
+                    <div class="card-p-body p-4 p-md-5">
+                        <p class="fs-5 lh-lg text-secondary" data-lang="seminar-intro-p1">
+                            Bir katodik koruma sistemi ne kadar mükemmel tasarlanırsa tasarlansın, işletme ve bakım personelinin bilgisi kadar uzun ömürlüdür. Yanlış yapılan bir ölçüm veya ihmal edilen bir bakım, sistemin devre dışı kalmasına ve tesisin korozyona uğramasına neden olabilir.
+                        </p>
+                        <p class="fs-5 lh-lg text-secondary mb-0" data-lang="seminar-intro-p2">
+                            Firmamız, bünyesindeki uzman mühendisler tarafından, kamu kurumlarına, endüstriyel tesislere yönelik eğitim programları düzenlemektedir. İster şirket merkezinizde (In-House), ister sahada (On-Site) gerçekleştirdiğimiz bu seminerlerle, teknik ekibinizin yetkinliğini arttırıyoruz.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Eğitim Modülleri Title -->
+                <div class="module-section-header text-center mb-5">
+                    <h2 class="fw-bold text-dark" data-lang="seminar-modules-title">Eğitim Modüllerimiz</h2>
+                    <div class="sub-accent"></div>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <!-- Modül 1 -->
+                    <div class="col-md-6">
+                        <div class="modern-module-card h-100 fade-up">
+                            <div class="m-number">01</div>
+                            <div class="m-icon-top">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h4 class="fw-bold mb-3" data-lang="seminar-mod1-title">1. Temel Seviye Katodik Koruma Semineri</h4>
+                            <p class="text-muted" data-lang="seminar-mod1-desc">Yöneticiler, satın alma departmanları ve yeni başlayan mühendisler için genel bakış.</p>
+                            <ul class="m-list mt-4">
+                                <li data-lang="seminar-mod1-li1"><strong>Konular:</strong> Korozyon nedir? Neden koruma yapmalıyız? Galvanik ve Dış Akım sistemlerinin farkları nelerdir?</li>
+                                <li data-lang="seminar-mod1-li2"><strong>Analiz:</strong> Yatırım maliyeti ve geri dönüş analizi.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Modül 2 -->
+                    <div class="col-md-6">
+                        <div class="modern-module-card h-100 fade-up">
+                            <div class="m-number">02</div>
+                            <div class="m-icon-top">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h4 class="fw-bold mb-3" data-lang="seminar-mod2-title">2. Saha Uygulamalı Ölçüm Teknikleri Eğitimi</h4>
+                            <p class="text-muted" data-lang="seminar-mod2-desc">Bakım teknisyenleri ve saha operatörleri için pratik odaklı eğitim modülüdür.</p>
+                            <ul class="m-list mt-4">
+                                <li data-lang="seminar-mod2-li1"><strong>Teknik:</strong> Referans elektrot kullanımı, potansiyel ölçümü, test kutusu bağlantıları.</li>
+                                <li data-lang="seminar-mod2-li2"><strong>Uygulama:</strong> Kendi tesisinizdeki test noktaları üzerinde birebir ölçüm pratiği.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final CTA -->
+                <div class="premium-final-cta text-center fade-up">
+                    <h3 class="fw-bold text-white mb-3" data-lang="seminar-cta-title">Sektörel Uzmanlığınızı Geliştirin</h3>
+                    <p class="text-white-50 mb-4" data-lang="seminar-cta-desc">Seminer takvimi ve detaylı bilgi için eğitim başvurusu yapabilirsiniz.</p>
+                    <button class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-bold shadow" onclick="location.href='/Contact'" data-lang="seminar-cta-btn">
+                        BAŞVURU YAP <i class="fas fa-paper-plane ms-2 text-primary"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    :root {
+        --p-blue: #1a2736;
+        --p-accent: #b34d31;
+        --p-gray: #f8f9fa;
+    }
+
+    .seminar-hero-header {
+        padding: 120px 0 60px;
+        background: radial-gradient(circle at top right, rgba(179, 77, 49, 0.05), transparent);
+    }
+
+    .custom-title-line {
+        width: 80px;
+        height: 4px;
+        background: var(--p-accent);
+        margin: 20px auto;
+        border-radius: 10px;
+    }
+
+    .premium-glass-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.06);
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.02);
+    }
+
+    .card-p-header {
+        background: var(--p-blue);
+        padding: 25px 40px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .header-icon {
+        width: 45px;
+        height: 45px;
+        background: rgba(179, 77, 49, 0.2);
+        color: var(--p-accent);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .sub-accent {
+        width: 40px;
+        height: 3px;
+        background: var(--p-accent);
+        margin: 15px auto;
+    }
+
+    .modern-module-card {
+        background: white;
+        padding: 45px 35px;
+        border-radius: 24px;
+        position: relative;
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .modern-module-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+        border-color: var(--p-accent);
+    }
+
+    .m-number {
+        position: absolute;
+        top: 25px;
+        right: 35px;
+        font-size: 3rem;
+        font-weight: 900;
+        color: rgba(0,0,0,0.03);
+    }
+
+    .m-icon-top {
+        width: 60px;
+        height: 60px;
+        background: var(--p-gray);
+        color: var(--p-blue);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 25px;
+        transition: 0.3s;
+    }
+
+    .modern-module-card:hover .m-icon-top {
+        background: var(--p-accent);
+        color: white;
+    }
+
+    .m-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .m-list li {
+        position: relative;
+        padding-left: 20px;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+    }
+
+    .m-list li::before {
+        content: '•';
+        position: absolute;
+        left: 0;
+        color: var(--p-accent);
+        font-weight: bold;
+    }
+
+    .premium-final-cta {
+        padding: 60px;
+        background: linear-gradient(135deg, var(--p-blue), #0f1720);
+        border-radius: 30px;
+        box-shadow: 0 20px 50px rgba(26, 39, 54, 0.2);
+    }
+
+    /* Animation */
+    .fade-up {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s ease;
+    }
+
+    .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    [data-theme="dark"] .premium-glass-card { background: #1e2a38; }
+    [data-theme="dark"] .modern-module-card { background: #1e2a38; }
+    [data-theme="dark"] .m-icon-top { background: #253344; color: white; }
+    [data-theme="dark"] .text-secondary { color: #ccc !important; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const items = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        items.forEach(el => observer.observe(el));
+    });
+</script>

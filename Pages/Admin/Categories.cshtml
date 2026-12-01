@@ -1,0 +1,550 @@
+@page
+@* Admin Kategori Yönetimi sayfası: Ürün kategorilerinin oluşturulması ve düzenlenmesini sağlar. *@
+@model HmKorozyon.Pages.Admin.CategoriesModel
+@{
+    ViewData["Title"] = "Kategori Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success" style="background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80;">
+        <i class="fas fa-check-circle me-2"></i> @TempData["Message"]
+    </div>
+}
+
+<style>
+    /* Kategori Ağacı Genel Stilleri */
+    .cat-tree-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .cat-parent-card {
+        background: var(--admin-panel);
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cat-parent-card:hover {
+        border-color: rgba(74, 222, 128, 0.4);
+    }
+
+    .cat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 18px;
+        background: rgba(255, 255, 255, 0.02);
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .cat-header:hover {
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .cat-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-grow: 1;
+    }
+
+    .cat-chevron {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-text-muted);
+        transition: transform 0.25s ease, color 0.2s ease;
+        font-size: 0.9rem;
+    }
+
+    .cat-chevron.is-open {
+        transform: rotate(90deg);
+        color: var(--admin-secondary);
+    }
+
+    .cat-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: rgba(100, 255, 218, 0.1);
+        color: var(--admin-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .cat-title-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cat-name-tr {
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: var(--admin-text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .cat-name-en {
+        font-size: 0.85rem;
+        color: var(--admin-text-muted);
+    }
+
+    .cat-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 12px;
+    }
+
+    /* 2. Seviye Alt Kategori Bölümü */
+    .cat-sub-body {
+        display: none;
+        padding: 8px 18px 16px 36px;
+        border-top: 1px solid var(--admin-border);
+        background: rgba(0, 0, 0, 0.08);
+    }
+
+    .cat-sub-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .cat-sub-item {
+        background: var(--admin-panel);
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .cat-sub-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .cat-sub-header:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* 3. Seviye Ürün Kategorisi Bölümü */
+    .cat-subsub-body {
+        display: none;
+        padding: 6px 14px 12px 32px;
+        border-top: 1px solid var(--admin-border);
+        background: rgba(0, 0, 0, 0.12);
+    }
+
+    .cat-subsub-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 6px;
+    }
+
+    .cat-subsub-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: var(--admin-panel);
+        border: 1px solid var(--admin-border);
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+
+    .badge-count {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+</style>
+
+@if (Model.Action == "list")
+{
+    <div class="admin-card">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h5 class="text-admin-text m-0"><i class="fas fa-sitemap me-2 text-primary"></i> Ürün Kategorileri</h5>
+                <p class="text-admin-muted small mt-1 mb-0">Ana kategoriye tıklayarak alt kategorilerini genişletebilir veya daraltabilirsiniz.</p>
+            </div>
+            
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <div class="input-group input-group-sm" style="width: 220px;">
+                    <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--admin-border) !important;">
+                        <i class="fas fa-search text-admin-muted"></i>
+                    </span>
+                    <input type="text" id="catSearch" class="form-control border-start-0" placeholder="Kategori Ara..." />
+                </div>
+                
+                <button type="button" id="btnExpandAll" class="btn btn-outline-secondary btn-sm" title="Tümünü Genişlet">
+                    <i class="fas fa-folder-open me-1"></i> Tümünü Aç
+                </button>
+                <button type="button" id="btnCollapseAll" class="btn btn-outline-secondary btn-sm" title="Tümünü Daralt">
+                    <i class="fas fa-folder me-1"></i> Tümünü Kapat
+                </button>
+
+                <a href="?Action=add" class="btn btn-admin-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Yeni Ana Kategori
+                </a>
+            </div>
+        </div>
+
+        <div class="cat-tree-container" id="catTreeContainer">
+            @foreach (var parent in Model.Categories.Where(c => string.IsNullOrEmpty(c.ParentCategoryId)))
+            {
+                var subCategories = Model.Categories.Where(c => c.ParentCategoryId == parent.Id).ToList();
+                var subCount = subCategories.Count;
+
+                <div class="cat-parent-card" data-cat-name="@parent.Name.ToLower() @parent.Name_EN.ToLower()">
+                    <!-- Ana Kategori Başlık Satırı -->
+                    <div class="cat-header" onclick="toggleCategoryAccordion(this)">
+                        <div class="cat-header-left">
+                            <span class="cat-chevron @(subCount > 0 ? "" : "opacity-25")">
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                            <div class="cat-icon-box">
+                                <i class="@(string.IsNullOrEmpty(parent.IconClass) ? "fas fa-tag" : parent.IconClass)"></i>
+                            </div>
+                            <div class="cat-title-group">
+                                <span class="cat-name-tr">
+                                    @parent.Name
+                                    @if (subCount > 0)
+                                    {
+                                        <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 badge-count">
+                                            @subCount Alt Kategori
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-25 text-admin-muted border border-secondary border-opacity-25 badge-count">
+                                            Alt Kategori Yok
+                                        </span>
+                                    }
+                                </span>
+                                <span class="cat-name-en">@parent.Name_EN</span>
+                            </div>
+                        </div>
+
+                        <div class="cat-actions" onclick="event.stopPropagation();">
+                            <a href="?Action=add&ParentId=@parent.Id" class="btn btn-sm btn-outline-success" title="Bu Kategoriye Alt Kategori Ekle">
+                                <i class="fas fa-plus me-1"></i><span class="d-none d-md-inline">Alt Kategori Ekle</span>
+                            </a>
+                            <a href="?Action=edit&EditId=@parent.Id" class="btn btn-sm btn-outline-info" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz? Bu kategoriye ait ürünler \'Belirlenmemiş\' olarak güncellenecektir.');">
+                                <input type="hidden" name="DeleteId" value="@parent.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 2. Seviye Alt Kategoriler Bölümü -->
+                    <div class="cat-sub-body">
+                        @if (subCount == 0)
+                        {
+                            <div class="text-admin-muted small py-3 text-center">
+                                <i class="far fa-folder-open me-2"></i> Bu ana kategoriye henüz alt kategori eklenmemiş. 
+                                <a href="?Action=add&ParentId=@parent.Id" class="text-success ms-1 fw-bold text-decoration-none">+ Yeni Alt Kategori Ekle</a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="cat-sub-list">
+                                @foreach (var sub in subCategories)
+                                {
+                                    var subSubCategories = Model.Categories.Where(c => c.ParentCategoryId == sub.Id).ToList();
+                                    var subSubCount = subSubCategories.Count;
+
+                                    <div class="cat-sub-item" data-cat-name="@sub.Name.ToLower() @sub.Name_EN.ToLower()">
+                                        <!-- Alt Kategori Başlık Satırı -->
+                                        <div class="cat-sub-header" onclick="toggleSubCategoryAccordion(this)">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class="cat-chevron @(subSubCount > 0 ? "" : "opacity-25")" style="font-size: 0.8rem;">
+                                                    <i class="fas fa-chevron-right"></i>
+                                                </span>
+                                                <div style="width: 32px; height: 32px; border-radius: 6px; background: rgba(100,255,218,0.06); color: var(--admin-secondary); display: flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+                                                    <i class="@(string.IsNullOrEmpty(sub.IconClass) ? "fas fa-folder" : sub.IconClass)"></i>
+                                                </div>
+                                                <div class="cat-title-group">
+                                                    <span style="font-weight: 500; font-size: 0.95rem; color: var(--admin-text);" class="d-flex align-items-center gap-2">
+                                                        @sub.Name
+                                                        @if (subSubCount > 0)
+                                                        {
+                                                            <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 badge-count" style="font-size: 0.7rem;">
+                                                                @subSubCount Ürün Grubu
+                                                            </span>
+                                                        }
+                                                    </span>
+                                                    <span class="cat-name-en" style="font-size: 0.8rem;">@sub.Name_EN</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="cat-actions" onclick="event.stopPropagation();">
+                                                <a href="?Action=add&ParentId=@sub.Id" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size: 0.75rem;" title="Ürün Kategorisi Ekle">
+                                                    <i class="fas fa-plus me-1"></i><span class="d-none d-lg-inline">Ürün Grubu Ekle</span>
+                                                </a>
+                                                <a href="?Action=edit&EditId=@sub.Id" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.8rem;" title="Düzenle">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Bu alt kategoriyi silmek istediğinize emin misiniz? Buna ait ürünler \'Belirlenmemiş\' olarak güncellenecektir.');">
+                                                    <input type="hidden" name="DeleteId" value="@sub.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.8rem;" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <!-- 3. Seviye Ürün Kategorileri Bölümü -->
+                                        @if (subSubCount > 0)
+                                        {
+                                            <div class="cat-subsub-body">
+                                                <div class="cat-subsub-list">
+                                                    @foreach (var subsub in subSubCategories)
+                                                    {
+                                                        <div class="cat-subsub-item" data-cat-name="@subsub.Name.ToLower() @subsub.Name_EN.ToLower()">
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <i class="fas fa-angle-right text-muted" style="opacity: 0.5;"></i>
+                                                                <span class="fw-medium text-admin-text">@subsub.Name</span>
+                                                                <small class="text-admin-muted">(@subsub.Name_EN)</small>
+                                                            </div>
+                                                            <div class="cat-actions">
+                                                                <a href="?Action=edit&EditId=@subsub.Id" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.75rem;" title="Düzenle">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('Bu ürün kategorisini silmek istediğinize emin misiniz?');">
+                                                                    <input type="hidden" name="DeleteId" value="@subsub.Id" />
+                                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;" title="Sil">
+                                                                        <i class="fas fa-trash"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else if (Model.Action == "add" || Model.Action == "edit")
+{
+    <div class="admin-card">
+        <h5 class="text-admin-text mb-4 border-bottom pb-3" style="border-color: var(--admin-border) !important;">
+            <i class="fas @(Model.Action == "add" ? "fa-plus-circle text-success" : "fa-edit text-info") me-2"></i> 
+            @(Model.Action == "add" ? "Yeni Kategori Ekle" : $"Düzenleniyor: {Model.CurrentCategory.Name}")
+        </h5>
+
+        <form method="post" asp-page-handler="Save">
+            <input type="hidden" name="Action" value="@Model.Action" />
+            <input type="hidden" name="CurrentCategory.Id" value="@Model.CurrentCategory.Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Kategori Adı (TR) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="CurrentCategory.Name" value="@Model.CurrentCategory.Name" required />
+                </div>
+                <div class="col-md-6 mb-4">
+                    <label class="form-label text-info">Category Name (EN) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="CurrentCategory.Name_EN" value="@Model.CurrentCategory.Name_EN" required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">İkon Sınıfı (FontAwesome)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--admin-border) !important;">
+                            <i id="icon-preview" class="@(string.IsNullOrEmpty(Model.CurrentCategory.IconClass) ? "fas fa-tag" : Model.CurrentCategory.IconClass) text-admin-secondary"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="icon-input" name="CurrentCategory.IconClass" value="@Model.CurrentCategory.IconClass" placeholder="fas fa-shield-alt" />
+                    </div>
+                    <small class="text-muted d-block mt-2">Örn: <code>fas fa-bolt</code>, <code>fas fa-industry</code>. <a href="https://fontawesome.com/v6/search" target="_blank" class="text-info">Tüm İkonlar</a></small>
+                </div>
+                
+                @if(Model.Action == "add")
+                {
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Kimlik / Slug (Opsiyonel)</label>
+                        <input type="text" class="form-control" name="CurrentCategory.Id" placeholder="Örn: cp-measurement" />
+                        <small class="text-muted">Boş bırakırsanız otomatik oluşturulur.</small>
+                    </div>
+                }
+                
+                <div class="col-md-6 mb-4">
+                    <label class="form-label">Üst Kategori (Alt Kategori Ekliyorsanız Seçin)</label>
+                    <select class="form-select" name="CurrentCategory.ParentCategoryId">
+                        <option value="">-- Ana Kategori Olarak Ekle --</option>
+                        @foreach(var parentCat in Model.Categories.Where(c => string.IsNullOrEmpty(c.ParentCategoryId) && c.Id != Model.CurrentCategory.Id))
+                        {
+                            if (Model.CurrentCategory.ParentCategoryId == parentCat.Id)
+                            {
+                                <option value="@parentCat.Id" selected>@parentCat.Name (Ana Kategori)</option>
+                            }
+                            else
+                            {
+                                <option value="@parentCat.Id">@parentCat.Name (Ana Kategori)</option>
+                            }
+
+                            // 2. seviyeleri listele (Ürün Kategorisi eklemek için)
+                            var subCategories = Model.Categories.Where(c => c.ParentCategoryId == parentCat.Id && c.Id != Model.CurrentCategory.Id);
+                            foreach(var subCat in subCategories)
+                            {
+                                if (Model.CurrentCategory.ParentCategoryId == subCat.Id)
+                                {
+                                    <option value="@subCat.Id" selected>&nbsp;&nbsp;└ @subCat.Name (Alt Kategori)</option>
+                                }
+                                else
+                                {
+                                    <option value="@subCat.Id">&nbsp;&nbsp;└ @subCat.Name (Alt Kategori)</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                <a href="?Action=list" class="btn btn-outline-secondary me-2 px-4">İptal</a>
+                <button type="submit" class="btn btn-admin-primary px-5">
+                    <i class="fas fa-save me-2"></i> Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function toggleCategoryAccordion(header) {
+            var body = $(header).siblings('.cat-sub-body');
+            var chevron = $(header).find('.cat-chevron');
+
+            body.slideToggle(220);
+            chevron.toggleClass('is-open');
+        }
+
+        function toggleSubCategoryAccordion(header) {
+            var body = $(header).siblings('.cat-subsub-body');
+            var chevron = $(header).find('.cat-chevron');
+
+            if (body.length) {
+                body.slideToggle(180);
+                chevron.toggleClass('is-open');
+            }
+        }
+
+        $(document).ready(function() {
+            // Tümünü Aç
+            $('#btnExpandAll').on('click', function() {
+                $('.cat-sub-body').slideDown(200);
+                $('.cat-subsub-body').slideDown(200);
+                $('.cat-chevron').addClass('is-open');
+            });
+
+            // Tümünü Kapat
+            $('#btnCollapseAll').on('click', function() {
+                $('.cat-sub-body').slideUp(200);
+                $('.cat-subsub-body').slideUp(200);
+                $('.cat-chevron').removeClass('is-open');
+            });
+
+            // Anlık Kategori Arama
+            $('#catSearch').on('input', function() {
+                var query = $(this).val().toLocaleLowerCase('tr-TR').trim();
+
+                if (!query) {
+                    $('.cat-parent-card').show();
+                    $('.cat-sub-item').show();
+                    $('.cat-subsub-item').show();
+                    return;
+                }
+
+                $('.cat-parent-card').each(function() {
+                    var parentCard = $(this);
+                    var parentName = parentCard.data('cat-name') || '';
+                    var hasMatchingChild = false;
+
+                    // Alt kategorileri tara
+                    parentCard.find('.cat-sub-item').each(function() {
+                        var subItem = $(this);
+                        var subName = subItem.data('cat-name') || '';
+                        var hasMatchingSubChild = false;
+
+                        // 3. seviyeyi tara
+                        subItem.find('.cat-subsub-item').each(function() {
+                            var subsubItem = $(this);
+                            var subsubName = subsubItem.data('cat-name') || '';
+                            if (subsubName.includes(query)) {
+                                subsubItem.show();
+                                hasMatchingSubChild = true;
+                            } else {
+                                subsubItem.hide();
+                            }
+                        });
+
+                        if (subName.includes(query) || hasMatchingSubChild) {
+                            subItem.show();
+                            hasMatchingChild = true;
+                            if (hasMatchingSubChild) {
+                                subItem.find('.cat-subsub-body').slideDown(150);
+                                subItem.find('.cat-chevron').addClass('is-open');
+                            }
+                        } else {
+                            subItem.hide();
+                        }
+                    });
+
+                    if (parentName.includes(query) || hasMatchingChild) {
+                        parentCard.show();
+                        parentCard.find('.cat-sub-body').slideDown(150);
+                        parentCard.find('> .cat-header .cat-chevron').addClass('is-open');
+                    } else {
+                        parentCard.hide();
+                    }
+                });
+            });
+
+            // İkon Canlı Önizleme
+            $('#icon-input').on('input', function() {
+                var iconVal = $(this).val();
+                if(iconVal) {
+                    $('#icon-preview').attr('class', iconVal + ' text-admin-secondary');
+                } else {
+                    $('#icon-preview').attr('class', 'fas fa-tag text-admin-secondary');
+                }
+            });
+        });
+    </script>
+}

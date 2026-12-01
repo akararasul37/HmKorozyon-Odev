@@ -1,0 +1,881 @@
+@page
+@* Admin Sayfa Ayarları sayfası: Sayfa metinleri (TR/EN), görseller, slider, referanslar ve Hakkımızda PDF/kalite belgelerini yönetir. *@
+@model HmKorozyon.Pages.Admin.SettingsModel
+@{
+    ViewData["Title"] = "Sayfa Ayarları";
+    Layout = "_AdminLayout";
+
+    var isAboutPage = Model.SelectedPage == "hakkimizda";
+    var showTextSettings = !isAboutPage || Model.AboutTab == "texts";
+
+    // Sayfa ikonları eşleşmesi
+    var pageIcons = new Dictionary<string, string>
+    {
+        { "anasayfa", "fas fa-home" },
+        { "hakkimizda", "fas fa-building" },
+        { "hizmetler", "fas fa-cogs" },
+        { "seminerler", "fas fa-chalkboard-teacher" },
+        { "gizlilik", "fas fa-user-shield" },
+        { "iletisim", "fas fa-envelope-open-text" },
+        { "genel", "fas fa-sliders-h" },
+        { "referanslar", "fas fa-handshake" },
+        { "toplu-ayar", "fas fa-globe" }
+    };
+}
+
+<style>
+    /* Sol Sayfa Menüsü */
+    .settings-nav-card {
+        background: var(--admin-panel);
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .settings-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        color: var(--admin-text-muted);
+        text-decoration: none;
+        border-bottom: 1px solid var(--admin-border);
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .settings-nav-link:last-child {
+        border-bottom: none;
+    }
+
+    .settings-nav-link:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--admin-text);
+    }
+
+    .settings-nav-link.active {
+        background: rgba(13, 110, 253, 0.12);
+        color: var(--admin-secondary);
+        font-weight: 600;
+        border-left: 4px solid var(--admin-secondary);
+    }
+
+    .settings-nav-icon {
+        width: 20px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .about-settings-tabs .nav-link:not(.active) {
+        color: var(--admin-text-muted);
+    }
+
+    /* Metin Kartları */
+    .field-card {
+        background: rgba(255, 255, 255, 0.015);
+        border: 1px solid var(--admin-border);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-card:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .field-card-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--admin-text-muted);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .field-card-key {
+        font-family: monospace;
+        font-size: 0.75rem;
+        background: rgba(0, 0, 0, 0.2);
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: #38bdf8;
+    }
+
+    .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    /* Görsel Kartları */
+    .image-setting-card {
+        background: var(--admin-panel);
+        border: 1px solid var(--admin-border);
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.2s ease;
+    }
+
+    .image-setting-card:hover {
+        border-color: var(--admin-secondary);
+    }
+
+    /* Kayan / Sticky Kaydet Çubuğu */
+    .sticky-save-bar {
+        position: sticky;
+        bottom: 15px;
+        z-index: 20;
+        background: rgba(23, 23, 23, 0.92);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--admin-border);
+        border-radius: 10px;
+        padding: 12px 20px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+</style>
+
+<div class="row g-4">
+    <!-- SOL: Sayfa Seçim Menüsü -->
+    <div class="col-lg-3">
+        <div class="settings-nav-card sticky-top" style="top: 20px;">
+            <div class="p-3 border-bottom" style="border-color: var(--admin-border) !important; background: rgba(255,255,255,0.02);">
+                <h6 class="m-0 text-admin-text fw-bold">
+                    <i class="fas fa-layer-group me-2 text-primary"></i> Sayfalar
+                </h6>
+                <small class="text-admin-muted">Düzenlemek istediğiniz sayfayı seçin</small>
+            </div>
+            <div class="d-flex flex-column">
+                @foreach (var pageGroup in Model.PageGroups)
+                {
+                    var icon = pageIcons.ContainsKey(pageGroup.Key) ? pageIcons[pageGroup.Key] : "fas fa-file";
+                    <a href="?selectedPage=@pageGroup.Key" 
+                       class="settings-nav-link @(Model.SelectedPage == pageGroup.Key ? "active" : "")">
+                       <i class="@icon settings-nav-icon"></i>
+                       <span>@pageGroup.Value</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ: Seçili Sayfa Ayarları -->
+    <div class="col-lg-9">
+        <div class="admin-card">
+            <!-- Başlık ve Hızlı Araçlar -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3 pb-3 border-bottom" style="border-color: var(--admin-border) !important;">
+                <div>
+                    <h4 class="text-admin-text m-0 d-flex align-items-center gap-2">
+                        <i class="@(pageIcons.ContainsKey(Model.SelectedPage) ? pageIcons[Model.SelectedPage] : "fas fa-cog") text-primary"></i>
+                        @Model.PageGroups[Model.SelectedPage]
+                    </h4>
+                    <p class="text-admin-muted small mt-1 mb-0">Bu sayfadaki Türkçe ve İngilizce metinleri, görselleri ve özel ayarları yönetebilirsiniz.</p>
+                </div>
+
+                @if (showTextSettings && Model.SelectedPage != "toplu-ayar" && Model.CurrentPageKeys.Any())
+                {
+                    <div class="d-flex gap-2 align-items-center">
+                        <!-- Anlık Arama Kutusu -->
+                        <div class="input-group input-group-sm" style="width: 220px;">
+                            <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--admin-border) !important;">
+                                <i class="fas fa-search text-admin-muted"></i>
+                            </span>
+                            <input type="text" id="contentSearchInput" class="form-control border-start-0" placeholder="Metin veya başlık ara..." />
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success d-flex align-items-center" style="background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.3); color: #4ade80;">
+                    <i class="fas fa-check-circle me-2 fs-5"></i> @TempData["Message"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger d-flex align-items-center" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">
+                    <i class="fas fa-exclamation-circle me-2 fs-5"></i> @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (TempData["WarningMessage"] is string warning)
+            {
+                <div class="alert alert-warning" role="status">@warning</div>
+            }
+
+            @if (isAboutPage)
+            {
+                var tabs = new[]
+                {
+                    (Id: "pdf", Label: "PDF Dokümanları Yönetimi", Icon: "fas fa-file-pdf"),
+                    (Id: "certificates", Label: "Kalite Belgeleri & Sertifikaları Listesi", Icon: "fas fa-award"),
+                    (Id: "texts", Label: "Sayfa Metinleri", Icon: "fas fa-language"),
+                    (Id: "images", Label: "Sayfa Görselleri", Icon: "fas fa-images")
+                };
+                <nav class="nav nav-pills about-settings-tabs flex-wrap gap-2 mb-4 pb-3 border-bottom" aria-label="Hakkımızda ayarları" style="border-color: var(--admin-border) !important;">
+                    @foreach (var tab in tabs)
+                    {
+                        var isActive = Model.AboutTab == tab.Id;
+                        <a asp-page="./Settings" asp-route-selectedPage="hakkimizda" asp-route-aboutTab="@tab.Id"
+                           class="nav-link @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)">
+                            <i class="@tab.Icon me-1" aria-hidden="true"></i> @tab.Label
+                        </a>
+                    }
+                </nav>
+            }
+
+            @if (isAboutPage && Model.AboutTab == "pdf")
+            {
+                var documents = new[]
+                {
+                    (Type: "presentation", Title: "Firma Tanıtımı", Icon: "fas fa-file-powerpoint text-danger", Page: "/Presentation"),
+                    (Type: "catalog", Title: "E-Katalog", Icon: "fas fa-book-open text-primary", Page: "/Catalog"),
+                    (Type: "quality", Title: "Kalite Belgeleri Genel PDF", Icon: "fas fa-certificate text-warning", Page: "/Quality")
+                };
+
+                <form method="post" asp-page-handler="SaveAboutPdfs" enctype="multipart/form-data">
+                    <p class="text-admin-muted small mb-3">Değiştirmek istediğiniz PDF’leri seçip kaydedin. Dile özel PDF yüklenene kadar mevcut ortak dosya gösterilir.</p>
+                    <div class="row g-3">
+                        @foreach (var document in documents)
+                        {
+                            var pdf = Model.AboutDocs.GetPdfPaths(document.Type);
+                            var languages = new[]
+                            {
+                                (Code: "tr", Label: "Türkçe", Path: pdf.Tr, UsesShared: pdf.SharedTr),
+                                (Code: "en", Label: "İngilizce", Path: pdf.En, UsesShared: pdf.SharedEn)
+                            };
+
+                            <div class="col-md-6 col-xxl-4">
+                                <div class="card h-100 p-3" style="background: var(--admin-panel); border: 1px solid var(--admin-border); border-radius: 10px;">
+                                    <h5 class="h6 text-admin-text fw-bold mb-0">
+                                        <i class="@document.Icon me-2" aria-hidden="true"></i>@document.Title
+                                    </h5>
+                                    <a asp-page="@document.Page" class="small mt-2" target="_blank" rel="noopener">Sitede Gör</a>
+                                    @foreach (var language in languages)
+                                    {
+                                        var fileInputId = $"pdf-{document.Type}-{language.Code}";
+                                        <div class="mt-3 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                                            <label for="@fileInputId" class="form-label small fw-bold text-admin-text">@language.Label PDF</label>
+                                            @if (language.Path.Length > 0)
+                                            {
+                                                <a class="small d-block text-truncate mb-2" href="@language.Path" target="_blank" rel="noopener" title="@language.Path">
+                                                    <i class="fas fa-file-pdf me-1" aria-hidden="true"></i>@System.IO.Path.GetFileName(language.Path)
+                                                </a>
+                                                @if (language.UsesShared)
+                                                {
+                                                    <small class="text-admin-muted d-block mb-2">Mevcut ortak PDF kullanılıyor.</small>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <small class="text-admin-muted d-block mb-2">PDF yüklenmemiş.</small>
+                                            }
+                                            <input type="file" id="@fileInputId" class="form-control form-control-sm" name="@fileInputId" accept=".pdf,application/pdf" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="sticky-save-bar d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-admin-primary px-4 shadow-sm">
+                            <i class="fas fa-save me-2" aria-hidden="true"></i> İçerikleri Kaydet
+                        </button>
+                    </div>
+                </form>
+            }
+
+            @if (isAboutPage && Model.AboutTab == "certificates")
+            {
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <h6 class="text-admin-text m-0">
+                                <i class="fas fa-award me-2 text-warning"></i> Kalite Belgeleri & Sertifikaları Listesi
+                            </h6>
+                            <small class="text-admin-muted">/Quality sayfasındaki sertifika kartları (görsel veya PDF olarak güncelleyebilir veya yenisini ekleyebilirsiniz).</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#newCertCollapse">
+                            <i class="fas fa-plus me-1"></i> Yeni Sertifika Ekle
+                        </button>
+                    </div>
+
+                    <!-- Yeni Sertifika Ekleme Formu (Collapse) -->
+                    <div class="collapse mb-4" id="newCertCollapse">
+                        <div class="p-3 rounded border" style="background: rgba(0,0,0,0.15); border-color: var(--admin-border) !important;">
+                            <h6 class="text-admin-text mb-3"><i class="fas fa-plus-circle text-success me-2"></i> Yeni Kalite Belgesi / Sertifika Ekle</h6>
+                            <form method="post" asp-page-handler="AddCertificate" enctype="multipart/form-data">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Belge Başlığı (TR) *</label>
+                                        <input type="text" class="form-control" name="Title" placeholder="Örn: ISO 9001:2015" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-info">Belge Başlığı (EN)</label>
+                                        <input type="text" class="form-control" name="Title_EN" placeholder="Örn: ISO 9001:2015" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Açıklama (TR)</label>
+                                        <input type="text" class="form-control" name="Description" placeholder="Örn: Kalite Yönetim Sistemi" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-info">Açıklama (EN)</label>
+                                        <input type="text" class="form-control" name="Description_EN" placeholder="Örn: Quality Management System" />
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label small">Dosya Seç (Görsel veya PDF) *</label>
+                                        <input type="file" class="form-control" name="CertFile" accept="image/*,.pdf" required />
+                                        <small class="text-admin-muted mt-1 d-block">JPG, PNG, WebP veya PDF dosyası yükleyebilirsiniz.</small>
+                                    </div>
+                                </div>
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="btn btn-success btn-sm px-3">
+                                        <i class="fas fa-plus me-1"></i> Sertifikayı Ekle
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Mevcut Sertifikalar Kartları -->
+                    <div class="row g-3">
+                        @if (Model.AboutDocs?.QualityCertificates != null)
+                        {
+                            foreach (var cert in Model.AboutDocs.QualityCertificates.OrderBy(c => c.OrderIndex))
+                            {
+                                var isPdf = !string.IsNullOrEmpty(cert.FilePath) && cert.FilePath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card h-100 p-3" style="background: var(--admin-panel); border: 1px solid var(--admin-border); border-radius: 10px;">
+                                        <div class="d-flex gap-3 align-items-center mb-3">
+                                            <div style="width: 70px; height: 70px; background: rgba(0,0,0,0.25); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--admin-border); flex-shrink: 0;">
+                                                @if (isPdf)
+                                                {
+                                                    <i class="fas fa-file-pdf text-danger fa-2x"></i>
+                                                }
+                                                else
+                                                {
+                                                    <img src="@cert.FilePath?v=@DateTime.Now.Ticks" alt="@cert.Title" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                                                }
+                                            </div>
+                                            <div style="min-width: 0; flex: 1;">
+                                                <div class="fw-bold text-admin-text text-truncate" title="@cert.Title">@cert.Title</div>
+                                                <div class="small text-admin-muted text-truncate" title="@cert.Description">@cert.Description</div>
+                                                <div class="mt-1">
+                                                    <a href="@cert.FilePath" target="_blank" class="badge bg-secondary text-decoration-none">
+                                                        <i class="fas @(isPdf ? "fa-file-pdf" : "fa-eye") me-1"></i> @(isPdf ? "PDF Aç" : "Görsel")
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Düzenleme / Dosya Değiştirme Formu -->
+                                        <form method="post" asp-page-handler="UpdateCertificate" enctype="multipart/form-data" class="border-top pt-2 mt-auto" style="border-color: var(--admin-border) !important;">
+                                            <input type="hidden" name="CertId" value="@cert.Id" />
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-8">
+                                                    <label class="form-label small m-0 text-admin-muted" style="font-size: 0.72rem;">Başlık (TR)</label>
+                                                    <input type="text" class="form-control form-control-sm" name="Title" value="@cert.Title" required />
+                                                </div>
+                                                <div class="col-4">
+                                                    <label class="form-label small m-0 text-admin-muted" style="font-size: 0.72rem;">Sıra</label>
+                                                    <input type="number" class="form-control form-control-sm" name="OrderIndex" value="@cert.OrderIndex" />
+                                                </div>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small m-0 text-info" style="font-size: 0.72rem;">Başlık (EN)</label>
+                                                <input type="text" class="form-control form-control-sm" name="Title_EN" value="@cert.Title_EN" />
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small m-0 text-admin-muted" style="font-size: 0.72rem;">Açıklama (TR)</label>
+                                                <input type="text" class="form-control form-control-sm" name="Description" value="@cert.Description" />
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small m-0 text-info" style="font-size: 0.72rem;">Açıklama (EN)</label>
+                                                <input type="text" class="form-control form-control-sm" name="Description_EN" value="@cert.Description_EN" />
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small m-0 text-admin-muted" style="font-size: 0.72rem;">Dosyayı Değiştir (İsteğe bağlı)</label>
+                                                <input type="file" class="form-control form-control-sm" name="CertFile" accept="image/*,.pdf" />
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top" style="border-color: var(--admin-border) !important;">
+                                                <button type="submit" class="btn btn-sm btn-admin-primary">
+                                                    <i class="fas fa-save me-1" aria-hidden="true"></i> Sertifikayı Kaydet
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="if(confirm('\'@cert.Title\' sertifikasını silmek istediğinize emin misiniz?')) { document.getElementById('delete-cert-@cert.Id').submit(); }">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                        <form id="delete-cert-@cert.Id" method="post" asp-page-handler="DeleteCertificate" class="d-none">
+                                            <input type="hidden" name="CertId" value="@cert.Id" />
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- METİN İÇERİKLERİ BÖLÜMÜ (YAN YANA TÜRKÇE & İNGİLİZCE) -->
+            @if (showTextSettings && Model.SelectedPage != "toplu-ayar")
+            {
+                @if (Model.CurrentPageKeys.Any())
+                {
+                    <form method="post" asp-page-handler="SaveContent">
+                        <input type="hidden" name="SelectedPage" value="@Model.SelectedPage" />
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-admin-text m-0">
+                                <i class="fas fa-language me-2 text-info"></i> Sayfa Metinleri 
+                                <span class="badge bg-secondary bg-opacity-25 text-admin-muted" style="font-size: 0.75rem;">@Model.CurrentPageKeys.Count Alan</span>
+                            </h6>
+                            <span class="text-admin-muted small d-none d-md-inline">
+                                <i class="fas fa-columns me-1"></i> Türkçe ve İngilizce yan yana düzenlenir
+                            </span>
+                        </div>
+
+                        <div id="contentFieldsContainer">
+                            @foreach (var key in Model.CurrentPageKeys)
+                            {
+                                var trVal = Model.ContentData["tr"].GetValueOrDefault(key) ?? "";
+                                var enVal = Model.ContentData["en"].GetValueOrDefault(key) ?? "";
+                                var isLong = trVal.Length > 80 || enVal.Length > 80;
+
+                                <div class="field-card" data-search-text="@key @trVal.ToLower() @enVal.ToLower()">
+                                    <div class="field-card-title">
+                                        <span><i class="fas fa-pen-nib me-2 text-secondary"></i> @key.Replace("-", " ")</span>
+                                        <span class="field-card-key">@key</span>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <!-- Türkçe Sütun -->
+                                        <div class="col-md-6">
+                                            <div class="lang-badge text-danger">
+                                                <img src="https://flagcdn.com/16x12/tr.png" alt="TR"> Türkçe
+                                            </div>
+                                            @if (isLong)
+                                            {
+                                                <textarea class="form-control" name="TrContent[@key]" rows="3" placeholder="Türkçe içerik...">@trVal</textarea>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" class="form-control" name="TrContent[@key]" value="@trVal" placeholder="Türkçe içerik..." />
+                                            }
+                                        </div>
+
+                                        <!-- İngilizce Sütun -->
+                                        <div class="col-md-6">
+                                            <div class="lang-badge text-info">
+                                                <img src="https://flagcdn.com/16x12/gb.png" alt="EN"> English
+                                            </div>
+                                            @if (isLong)
+                                            {
+                                                <textarea class="form-control" name="EnContent[@key]" rows="3" placeholder="English content...">@enVal</textarea>
+                                            }
+                                            else
+                                            {
+                                                <input type="text" class="form-control" name="EnContent[@key]" value="@enVal" placeholder="English content..." />
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Kayan / Sabit Kaydet Buton Çubuğu -->
+                        <div class="sticky-save-bar d-flex justify-content-between align-items-center mt-4">
+                            <span class="text-admin-muted small">
+                                <i class="fas fa-info-circle me-1 text-primary"></i> Değişikliklerin sitede görünmesi için kaydedin
+                            </span>
+                            <button type="submit" class="btn btn-admin-primary px-4 shadow-sm">
+                                <i class="fas fa-save me-2"></i> İçerikleri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-admin-muted">
+                        <i class="fas fa-info-circle mb-2" style="font-size: 2rem;"></i>
+                        <p class="m-0">Bu sayfa için metin içeriği bulunmuyor. Aşağıdaki görsel veya özel modülleri yönetebilirsiniz.</p>
+                    </div>
+                }
+            }
+
+            <!-- TOPLU AYARLAR BÖLÜMÜ -->
+            @if (Model.SelectedPage == "toplu-ayar")
+            {
+                <div class="mt-2">
+                    <form method="post" asp-page-handler="SaveGlobalSettings">
+                        <div class="field-card p-4">
+                            <h6 class="text-admin-text mb-3">
+                                <i class="fas fa-envelope-open me-2 text-primary"></i> Genel İletişim E-Postası
+                            </h6>
+                            <div class="mb-3">
+                                <label class="form-label">Tüm Sitede Görünen E-Posta Adresi</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent" style="border-color: var(--admin-border);"><i class="fas fa-at text-muted"></i></span>
+                                    <input type="email" class="form-control" name="GlobalEmail" value="@Model.GlobalEmail" required />
+                                </div>
+                                <small class="text-admin-muted mt-2 d-block">
+                                    <i class="fas fa-info-circle me-1 text-info"></i> Bu adresi değiştirdiğinizde sitenin altbilgi (footer), iletişim sayfası ve diğer tüm alanlarındaki e-posta otomatik olarak güncellenir.
+                                </small>
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-admin-primary px-4">
+                                <i class="fas fa-save me-2"></i> Ayarları Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            }
+
+            <!-- GÖRSELLER BÖLÜMÜ -->
+            @if (isAboutPage ? Model.AboutTab == "images" : Model.SelectedPage != "anasayfa" && Model.SelectedPage != "referanslar" && Model.SelectedPage != "toplu-ayar" && Model.PageImages.Any())
+            {
+                <div class="@(isAboutPage ? null : "mt-5 pt-4 border-top")" style="border-color: var(--admin-border) !important;">
+                    <h5 class="text-admin-text mb-3">
+                        <i class="fas fa-images me-2 text-info"></i> Sayfa Görselleri
+                    </h5>
+                    @if (Model.PageImages.Any())
+                    {
+                        <p class="text-admin-muted small mb-4">Bu sayfada kullanılan görselleri doğrudan buradan yenisiyle değiştirebilirsiniz.</p>
+                    }
+                    else
+                    {
+                        <p class="text-admin-muted small mb-0">Bu sayfa için düzenlenebilir görsel bulunmuyor.</p>
+                    }
+
+                    <div class="row g-4">
+                        @foreach (var img in Model.PageImages)
+                        {
+                            <div class="col-md-4">
+                                <div class="image-setting-card">
+                                    <div style="background: #000; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                        <img src="/images/@img.Name?v=@DateTime.Now.Ticks" alt="@img.Name" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                    </div>
+                                    <div class="p-3">
+                                        <p class="text-admin-text fw-medium small mb-2 text-truncate" title="@img.Name">
+                                            <i class="fas fa-file-image me-1 text-muted"></i> @img.Name
+                                        </p>
+                                        <form method="post" asp-page-handler="UpdateImage" enctype="multipart/form-data">
+                                            <input type="hidden" name="TargetFileName" value="@img.Name" />
+                                            <input type="hidden" name="SelectedPage" value="@Model.SelectedPage" />
+                                            <div class="@(isAboutPage ? "d-grid gap-2" : "input-group input-group-sm")">
+                                                <input type="file" class="form-control form-control-sm" name="UploadFile" required accept="image/*" />
+                                                @if (isAboutPage)
+                                                {
+                                                    <button class="btn btn-sm btn-admin-primary" type="submit">
+                                                        <i class="fas fa-save me-1" aria-hidden="true"></i> Görseli Kaydet
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-outline-info" type="submit" title="Görseli Güncelle">
+                                                        <i class="fas fa-upload"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- ANASAYFA SLIDER YÖNETİMİ -->
+            @if (Model.SelectedPage == "anasayfa")
+            {
+                <div class="mt-5 pt-4 border-top" style="border-color: var(--admin-border) !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <h5 class="text-admin-text m-0">
+                                <i class="fas fa-layer-group me-2 text-warning"></i> Anasayfa Kayan Görseller (Slider)
+                            </h5>
+                            <p class="text-admin-muted small mt-1 mb-0">Anasayfanın en üstünde kayan büyük slaytları yönetin.</p>
+                        </div>
+                        @if (Model.SliderAction == "list")
+                        {
+                            <a href="?SelectedPage=anasayfa&SliderAction=add" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-plus me-1"></i> Yeni Slider Ekle
+                            </a>
+                        }
+                    </div>
+
+                    @if (Model.SliderAction == "list")
+                    {
+                        <div class="table-responsive rounded border" style="border-color: var(--admin-border) !important;">
+                            <table class="table table-hover table-borderless align-middle mb-0" style="color: var(--admin-text);">
+                                <thead style="background: rgba(0,0,0,0.2); border-bottom: 2px solid var(--admin-border);">
+                                    <tr>
+                                        <th width="120">Görsel</th>
+                                        <th>Başlık / Alt Başlık</th>
+                                        <th width="80" class="text-center">Sıra</th>
+                                        <th width="100" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if(!Model.Sliders.Any())
+                                    {
+                                        <tr><td colspan="4" class="text-center py-4 text-muted">Hiç slider bulunmuyor. Yeni ekleyebilirsiniz.</td></tr>
+                                    }
+                                    @foreach (var slider in Model.Sliders)
+                                    {
+                                        <tr style="border-bottom: 1px solid var(--admin-border);">
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(slider.ImagePath))
+                                                {
+                                                    <img src="@(slider.ImagePath)?v=@DateTime.Now.Ticks" style="width: 80px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-border);" />
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold" style="color: var(--admin-secondary); font-size: 0.95rem;">@slider.Title</div>
+                                                <div class="text-admin-muted small">@slider.Subtitle</div>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary">@slider.OrderIndex</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="?SelectedPage=anasayfa&SliderAction=edit&EditSliderId=@slider.Id" class="btn btn-sm btn-outline-info p-1 px-2" title="Düzenle">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="post" asp-page-handler="DeleteSlider" class="d-inline" onsubmit="return confirm('Bu sliderı kalıcı olarak silmek istiyor musunuz?');">
+                                                    <input type="hidden" name="DeleteId" value="@slider.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else if (Model.SliderAction == "add" || Model.SliderAction == "edit")
+                    {
+                        <div class="p-4 rounded border" style="background: rgba(0,0,0,0.15); border-color: var(--admin-border) !important;">
+                            <h6 class="text-admin-text mb-4 pb-2 border-bottom" style="border-color: var(--admin-border) !important;">
+                                <i class="fas @(Model.SliderAction == "add" ? "fa-plus-circle text-success" : "fa-edit text-info") me-2"></i> 
+                                @(Model.SliderAction == "add" ? "Yeni Slider Ekle" : $"Düzenleniyor: {Model.CurrentSlider.Title}")
+                            </h6>
+                            
+                            <form method="post" asp-page-handler="SaveSlider" enctype="multipart/form-data">
+                                <input type="hidden" name="SliderAction" value="@Model.SliderAction" />
+                                <input type="hidden" name="CurrentSlider.Id" value="@Model.CurrentSlider.Id" />
+                                <input type="hidden" name="CurrentSlider.ImagePath" value="@Model.CurrentSlider.ImagePath" />
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Ana Başlık (TR) *</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.Title" value="@Model.CurrentSlider.Title" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-info">Ana Başlık (EN) *</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.Title_EN" value="@Model.CurrentSlider.Title_EN" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Alt Başlık (TR)</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.Subtitle" value="@Model.CurrentSlider.Subtitle" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-info">Alt Başlık (EN)</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.Subtitle_EN" value="@Model.CurrentSlider.Subtitle_EN" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Açıklama (TR)</label>
+                                        <textarea class="form-control" name="CurrentSlider.Description" rows="2">@Model.CurrentSlider.Description</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-info">Açıklama (EN)</label>
+                                        <textarea class="form-control" name="CurrentSlider.Description_EN" rows="2">@Model.CurrentSlider.Description_EN</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Buton Metni (TR) *</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.ButtonText" value="@Model.CurrentSlider.ButtonText" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-info">Buton Metni (EN) *</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.ButtonText_EN" value="@Model.CurrentSlider.ButtonText_EN" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Buton Bağlantısı (URL) *</label>
+                                        <input type="text" class="form-control" name="CurrentSlider.ButtonLink" value="@Model.CurrentSlider.ButtonLink" placeholder="/Products veya #contact" required />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Görüntülenme Sırası</label>
+                                        <input type="number" class="form-control" name="CurrentSlider.OrderIndex" value="@Model.CurrentSlider.OrderIndex" required />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Arka Plan Resmi @(Model.SliderAction == "add" ? "*" : "")</label>
+                                        <input type="file" class="form-control" name="ImageFile" accept="image/*" @(Model.SliderAction == "add" ? "required" : "") />
+                                        @if(!string.IsNullOrEmpty(Model.CurrentSlider.ImagePath)){ <small class="text-success d-block mt-1">Yüklü resim var.</small> }
+                                    </div>
+                                </div>
+                                <div class="text-end mt-4 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                                    <a href="?SelectedPage=anasayfa&SliderAction=list" class="btn btn-outline-secondary me-2 px-3">İptal</a>
+                                    <button type="submit" class="btn btn-admin-primary px-4">Kaydet</button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- REFERANSLAR YÖNETİMİ -->
+            @if (Model.SelectedPage == "referanslar")
+            {
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div>
+                            <h5 class="text-admin-text m-0">
+                                <i class="fas fa-handshake me-2 text-primary"></i> Referans Logoları
+                            </h5>
+                            <p class="text-admin-muted small mt-1 mb-0">Referanslar sayfasındaki firma logolarını ve bağlantılarını düzenleyin.</p>
+                        </div>
+                        @if (Model.ReferenceAction == "list")
+                        {
+                            <a href="?SelectedPage=referanslar&ReferenceAction=add" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i> Yeni Referans Ekle
+                            </a>
+                        }
+                    </div>
+
+                    @if (Model.ReferenceAction == "list")
+                    {
+                        <div class="table-responsive rounded border" style="border-color: var(--admin-border) !important;">
+                            <table class="table table-hover table-borderless align-middle mb-0" style="color: var(--admin-text);">
+                                <thead style="background: rgba(0,0,0,0.2); border-bottom: 2px solid var(--admin-border);">
+                                    <tr>
+                                        <th width="120">Logo</th>
+                                        <th>Firma Adı</th>
+                                        <th>Web Sitesi</th>
+                                        <th width="80" class="text-center">Sıra</th>
+                                        <th width="100" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if(!Model.References.Any())
+                                    {
+                                        <tr><td colspan="5" class="text-center py-4 text-muted">Hiç referans bulunamadı.</td></tr>
+                                    }
+                                    @foreach (var r in Model.References)
+                                    {
+                                        <tr style="border-bottom: 1px solid var(--admin-border);">
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(r.LogoPath))
+                                                {
+                                                    <div style="width: 80px; height: 45px; background: #ffffff; border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 4px; border: 1px solid var(--admin-border);">
+                                                        <img src="@(r.LogoPath)?v=@DateTime.Now.Ticks" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold" style="color: var(--admin-secondary); font-size: 0.95rem;">@r.CompanyName</div>
+                                            </td>
+                                            <td>
+                                                <a href="@r.WebsiteLink" target="_blank" class="text-info small text-decoration-none">
+                                                    @r.WebsiteLink <i class="fas fa-external-link-alt ms-1" style="font-size: 0.7rem;"></i>
+                                                </a>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary">@r.OrderIndex</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="?SelectedPage=referanslar&ReferenceAction=edit&EditReferenceId=@r.Id" class="btn btn-sm btn-outline-info p-1 px-2" title="Düzenle">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="post" asp-page-handler="DeleteReference" class="d-inline" onsubmit="return confirm('Bu referansı kalıcı olarak silmek istiyor musunuz?');">
+                                                    <input type="hidden" name="DeleteId" value="@r.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger p-1 px-2" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else if (Model.ReferenceAction == "add" || Model.ReferenceAction == "edit")
+                    {
+                        <div class="p-4 rounded border" style="background: rgba(0,0,0,0.15); border-color: var(--admin-border) !important;">
+                            <h6 class="text-admin-text mb-4 pb-2 border-bottom" style="border-color: var(--admin-border) !important;">
+                                <i class="fas @(Model.ReferenceAction == "add" ? "fa-plus-circle text-success" : "fa-edit text-info") me-2"></i> 
+                                @(Model.ReferenceAction == "add" ? "Yeni Referans Ekle" : $"Düzenleniyor: {Model.CurrentReference.CompanyName}")
+                            </h6>
+                            
+                            <form method="post" asp-page-handler="SaveReference" enctype="multipart/form-data">
+                                <input type="hidden" name="ReferenceAction" value="@Model.ReferenceAction" />
+                                <input type="hidden" name="CurrentReference.Id" value="@Model.CurrentReference.Id" />
+                                <input type="hidden" name="CurrentReference.LogoPath" value="@Model.CurrentReference.LogoPath" />
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Firma Adı *</label>
+                                        <input type="text" class="form-control" name="CurrentReference.CompanyName" value="@Model.CurrentReference.CompanyName" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Web Sitesi Bağlantısı *</label>
+                                        <input type="url" class="form-control" name="CurrentReference.WebsiteLink" value="@Model.CurrentReference.WebsiteLink" placeholder="https://..." required />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small">Görüntülenme Sırası</label>
+                                        <input type="number" class="form-control" name="CurrentReference.OrderIndex" value="@Model.CurrentReference.OrderIndex" required />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label small">Firma Logosu @(Model.ReferenceAction == "add" ? "*" : "")</label>
+                                        <input type="file" class="form-control" name="ImageFile" accept="image/*" @(Model.ReferenceAction == "add" ? "required" : "") />
+                                        @if(!string.IsNullOrEmpty(Model.CurrentReference.LogoPath)){ <small class="text-success d-block mt-1">Mevcut logo yüklü.</small> }
+                                    </div>
+                                </div>
+                                <div class="text-end mt-4 pt-3 border-top" style="border-color: var(--admin-border) !important;">
+                                    <a href="?SelectedPage=referanslar&ReferenceAction=list" class="btn btn-outline-secondary me-2 px-3">İptal</a>
+                                    <button type="submit" class="btn btn-admin-primary px-4">Kaydet</button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Anlık Metin Arama Filtresi
+            $('#contentSearchInput').on('input', function() {
+                var query = $(this).val().toLocaleLowerCase('tr-TR').trim();
+                
+                if (!query) {
+                    $('.field-card').show();
+                    return;
+                }
+
+                $('.field-card').each(function() {
+                    var searchContent = $(this).data('search-text') || '';
+                    if (searchContent.includes(query)) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+        });
+    </script>
+}

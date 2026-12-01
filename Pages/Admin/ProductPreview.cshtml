@@ -1,0 +1,109 @@
+@page
+@* Admin Ürün Önizleme sayfası: Eklenen veya düzenlenen bir ürünün sitede nasıl görüneceğini önizlemek için kullanılır. *@
+@model HmKorozyon.Pages.Admin.ProductPreviewModel
+@{
+    ViewData["Title"] = "Ürün Önizleme";
+    Layout = "_Layout";
+}
+
+
+<section class="page-section section-padding">
+    <div class="container-custom">
+        <div class="row align-items-center">
+            
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <div class="product-gallery">
+                    <div class="main-image-container" style="background: #f8f9fa; border-radius: 12px; padding: 40px; text-align: center; border: 1px solid var(--border-color); box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                        <img id="pp-img" src="" alt="Önizleme" class="img-fluid" style="max-height: 400px; object-fit: contain; display: none;">
+                        <i id="pp-icon" class="" style="font-size: 8rem; color: var(--secondary-color); display: none;"></i>
+                        <div id="pp-no-img" style="color: #adb5bd; font-weight: 600; font-size: 1.2rem;">Görsel Yok</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 ps-lg-5">
+                <div class="product-details">
+                    <div class="section-badge mb-3" data-lang="click-detail">ÜRÜN DETAYI</div>
+                    <h1 id="pp-title" class="product-title" style="color: var(--primary-color); font-weight: 700; margin-bottom: 20px;">Ürün Adı</h1>
+                    
+                    <div id="pp-content" class="product-description mb-4" style="color: var(--text-color);">
+                        <p style="font-size: 1.1rem; line-height: 1.8;">
+                            Ürün açıklaması veya detay içeriği burada görünecektir.
+                        </p>
+                    </div>
+
+                    <div class="action-buttons mt-5 d-flex gap-3">
+                        <button type="button" class="btn btn-primary" style="background-color: var(--primary-color); border-color: var(--primary-color);">
+                            <i class="fas fa-envelope me-2"></i> <span data-lang="prod-ask-quote">TEKLİF İSTE</span>
+                        </button>
+                        <a href="javascript:void(0)" id="pp-ds-btn" class="c-btn c-btn-primary" style="background-color: #e74c3c; border-color: #e74c3c; display: none;">
+                            <i class="fas fa-file-pdf me-2"></i> <span data-lang="prod-download-ds">DATA SHEET İNDİR</span>
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i> <span data-lang="prod-back-to-list">ÜRÜNLERE DÖN</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Disable links
+            $('a').on('click', function(e) {
+                e.preventDefault();
+            });
+
+            // Tell parent we're ready
+            if(window.parent) {
+                window.parent.postMessage({ type: 'previewReady' }, '*');
+            }
+        });
+
+        // Listen for messages from parent
+        window.addEventListener('message', function(event) {
+            if(event.data && event.data.type === 'updatePreview') {
+                var data = event.data;
+
+                if (data.title) {
+                    $('#pp-title').text(data.title);
+                } else {
+                    $('#pp-title').text('Ürün Adı');
+                }
+
+                if (data.content) {
+                    $('#pp-content').html(data.content);
+                } else if (data.desc) {
+                    $('#pp-content').html('<p style="font-size: 1.1rem; line-height: 1.8;">' + data.desc.replace(/\n/g, '<br>') + '</p>');
+                } else {
+                    $('#pp-content').html('<p style="font-size: 1.1rem; line-height: 1.8;">Ürün açıklaması veya detay içeriği burada görünecektir.</p>');
+                }
+
+                // Handle Image
+                if (data.imgSrc) {
+                    $('#pp-img').attr('src', data.imgSrc).show();
+                    $('#pp-icon').hide();
+                    $('#pp-no-img').hide();
+                } else if (data.iconClass) {
+                    $('#pp-img').hide();
+                    $('#pp-icon').attr('class', data.iconClass).show();
+                    $('#pp-no-img').hide();
+                } else {
+                    $('#pp-img').hide();
+                    $('#pp-icon').hide();
+                    $('#pp-no-img').show();
+                }
+
+                if (data.hasDataSheet) {
+                    $('#pp-ds-btn').show();
+                } else {
+                    $('#pp-ds-btn').hide();
+                }
+            }
+        });
+    </script>
+}

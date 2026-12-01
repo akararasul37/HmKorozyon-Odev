@@ -1,0 +1,114 @@
+[
+  {
+    "Id": "cp-measurement",
+    "Name": "Katodik Koruma & Ölçüm",
+    "Name_EN": "CP & Measurement",
+    "IconClass": "fas fa-shield-alt",
+    "ParentCategoryId": ""
+  },
+  {
+    "Id": "grounding-lightning",
+    "Name": "Topraklama & Yıldırım",
+    "Name_EN": "Grounding & Lightning",
+    "IconClass": "fas fa-bolt",
+    "ParentCategoryId": ""
+  },
+  {
+    "Id": "connection-insulation",
+    "Name": "Bağlantı & Yalıtım",
+    "Name_EN": "Connection & Insulation",
+    "IconClass": "fas fa-link",
+    "ParentCategoryId": ""
+  },
+  {
+    "Id": "infra-app",
+    "Name": "Altyapı & Uygulama",
+    "Name_EN": "Infrastructure & Application",
+    "IconClass": "fas fa-industry",
+    "ParentCategoryId": ""
+  },
+  {
+    "Id": "fbebe75f",
+    "Name": "Anotlar",
+    "Name_EN": "Anodes",
+    "IconClass": null,
+    "ParentCategoryId": "cp-measurement"
+  },
+  {
+    "Id": "14a83fee",
+    "Name": "Referans Elektrotlar",
+    "Name_EN": "Reference Electrodes",
+    "IconClass": null,
+    "ParentCategoryId": "cp-measurement"
+  },
+  {
+    "Id": "ab7aed3d",
+    "Name": "Ölçü Kutusu",
+    "Name_EN": "Measuring Box",
+    "IconClass": null,
+    "ParentCategoryId": "cp-measurement"
+  },
+  {
+    "Id": "edb14109",
+    "Name": "Anot Yatağı",
+    "Name_EN": "Anode Bed",
+    "IconClass": null,
+    "ParentCategoryId": "cp-measurement"
+  },
+  {
+    "Id": "8abc105c",
+    "Name": "Titanyum Anot",
+    "Name_EN": "Titanium Anode",
+    "IconClass": "fas fa-folder",
+    "ParentCategoryId": "fbebe75f"
+  },
+  {
+    "Id": "1940a162",
+    "Name": "Magnezyum Anot",
+    "Name_EN": "Magnesium Anode",
+    "IconClass": "fas fa-folder",
+    "ParentCategoryId": "fbebe75f"
+  },
+  {
+    "Id": "d042f67b",
+    "Name": "Çinko Anot",
+    "Name_EN": "Zinc Anode",
+    "IconClass": "fas fa-folder",
+    "ParentCategoryId": "fbebe75f"
+  },
+  {
+    "Id": "846dec38",
+    "Name": "Al In Alaşımlı Anot",
+    "Name_EN": "Aluminum Alloy Anode",
+    "IconClass": "fas fa-folder",
+    "ParentCategoryId": "fbebe75f"
+  },
+  {
+    "Id": "5aa51a4a",
+    "Name": "Demir Silikon Anot (Fe-Si)",
+    "Name_EN": "iron-silicon anode (Fe-Si)",
+    "IconClass": null,
+    "ParentCategoryId": "fbebe75f"
+  },
+  {
+    "Id": "6761e1f4",
+    "Name": "Trafo Redresör Ünitesi",
+    "Name_EN": "Transformer Rectifier",
+    "IconClass": null,
+    "ParentCategoryId": "cp-measurement"
+  },
+  {
+    "Id": "434f7190",
+    "Name": "Kablolar",
+    "Name_EN": "Cables",
+    "IconClass": null,
+    "ParentCategoryId": null
+  },
+  {
+    "Id": "4fe3e688",
+    "Name": "Diğer Ürünler",
+    "Name_EN": "Other Product",
+    "IconClass": null,
+    "ParentCategoryId": null
+  }
+]

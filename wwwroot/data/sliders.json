@@ -1,0 +1,58 @@
+[
+  {
+    "Id": "slider-maritime",
+    "Title": "HM KOROZYON",
+    "Title_EN": "HM KOROZYON",
+    "Subtitle": "DENİZCİLİK UYGULAMALARI",
+    "Subtitle_EN": "MARITIME PRACTICES",
+    "Description": "Gemi, yat ve liman yapıları için uluslararası standartlarda katodik koruma çözümleri.",
+    "Description_EN": "International standard cathodic protection solutions for ships, yachts and port structures.",
+    "ButtonText": "Hizmetlerimiz",
+    "ButtonText_EN": "Our services",
+    "ButtonLink": "/Services",
+    "ImagePath": "/images/hero_slider-maritime_hmkorozyongemifoto.png",
+    "OrderIndex": 1
+  },
+  {
+    "Id": "slider-industrial",
+    "Title": "HM KOROZYON",
+    "Title_EN": "HM KOROZYON",
+    "Subtitle": "ENDÜSTRİYEL TESİSLER",
+    "Subtitle_EN": "INDUSTRIAL FACILITIES",
+    "Description": "Boru hatları, depolama tankları ve endüstriyel yapılar için korozyon kontrolü.",
+    "Description_EN": "Corrosion control for pipelines, storage tanks, and industrial structures.",
+    "ButtonText": "Ürünlerimiz",
+    "ButtonText_EN": "Our products",
+    "ButtonLink": "/Products",
+    "ImagePath": "/images/hero_slider-industrial_hmkorozyonfoto3.png",
+    "OrderIndex": 2
+  },
+  {
+    "Id": "slider-engineering",
+    "Title": "HM KOROZYON",
+    "Title_EN": "HM KOROZYON",
+    "Subtitle": "MÜHENDİSLİK & MÜŞAVİRLİK",
+    "Subtitle_EN": "ENGINEERING & CONSULTING",
+    "Description": "Katodik koruma sistemleri, proje tasarımı ve malzeme tedariğinde uzman mühendislik kadromuzla yanınızdayız.",
+    "Description_EN": "We are here to support you with our expert engineering team in cathodic protection systems, project design, and material supply.\r\n",
+    "ButtonText": "Daha Fazla Bilgi",
+    "ButtonText_EN": "More Information",
+    "ButtonLink": "/Contact",
+    "ImagePath": "/images/hero_engineering.png",
+    "OrderIndex": 3
+  },
+  {
+    "Id": "slider-ed1d9d32",
+    "Title": "HM KOROZYON",
+    "Title_EN": "HM KOROZYON",
+    "Subtitle": "ENDÜSTRİYEL TESİSLER",
+    "Subtitle_EN": "INDUSTRIAL FACILITIES",
+    "Description": "Boru hatları, depolama tankları ve endüstriyel yapılar için korozyon kontrolü.",
+    "Description_EN": "Corrosion control for pipelines, storage tanks, and industrial structures.",
+    "ButtonText": "Daha Fazla Bilgi",
+    "ButtonText_EN": "More Information",
+    "ButtonLink": "/Contact",
+    "ImagePath": "/images/hero_slider-ed1d9d32_hmkorozyonfoto2.png",
+    "OrderIndex": 4
+  }
+]

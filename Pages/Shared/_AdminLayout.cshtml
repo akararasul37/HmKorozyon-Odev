@@ -1,0 +1,635 @@
+@* Admin Paneli ana şablonu (Layout): Tüm yönetim paneli sayfalarının ortak yan menüsünü, üst barını, tema ve bildirim yapısını içerir. *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function() {
+            const theme = localStorage.getItem('admin-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'dark') {
+                document.documentElement.style.backgroundColor = '#0a0a0a';
+            }
+        })();
+    </script>
+    <title>@ViewData["Title"] - Admin Paneli</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    
+    <!-- Summernote Editor -->
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+    
+    <style>
+        html { background-color: #0a0a0a; } /* Default dark bg to prevent flash */
+        :root {
+            --admin-primary: #ffffff; /* Sidebar bg */
+            --admin-secondary: #0d6efd; /* Light mode accent (Blue) */
+            --admin-bg: #f8f9fa; /* Light mode body bg */
+            --admin-text: #212529; /* Dark text for light mode */
+            --admin-text-muted: #6c757d;
+            --admin-panel: #ffffff; /* Card bg */
+            --admin-border: rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --admin-primary: #000000;
+            --admin-secondary: #4ade80; /* Emerald Accent */
+            --admin-bg: #0a0a0a;
+            --admin-text: #f3f4f6;
+            --admin-text-muted: #9ca3af;
+            --admin-panel: #171717;
+            --admin-border: rgba(255, 255, 255, 0.1);
+            --bg-card: #171717;
+            --card-hover-bg: #1f1f1f;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--admin-bg);
+            color: var(--admin-text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background-color: var(--admin-primary);
+            border-right: 1px solid var(--admin-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        [data-theme="dark"] .sidebar-header img {
+            /* filter: invert(0.9) brightness(0.9); - User requested removal */
+        }
+
+        .sidebar-header img {
+            max-width: 180px;
+            max-height: 50px;
+            object-fit: contain;
+            transition: filter 0.3s ease;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+            padding: 0 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            color: var(--admin-text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            position: relative;
+            border-radius: 8px;
+        }
+
+        .nav-link i {
+            margin-right: 14px;
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--admin-text);
+            background-color: rgba(74, 222, 128, 0.08);
+        }
+
+        .nav-link.active {
+            color: var(--admin-secondary);
+            background-color: rgba(74, 222, 128, 0.1);
+            font-weight: 600;
+        }
+
+        .nav-link.active i {
+            color: var(--admin-secondary);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--admin-border);
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.08);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: #ef4444;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 280px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .top-navbar {
+            height: 80px;
+            background-color: var(--admin-primary);
+            border-bottom: 1px solid var(--admin-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            transition: background-color 0.3s ease;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--admin-text);
+            letter-spacing: -0.5px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: var(--admin-secondary);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(74, 222, 128, 0.2);
+        }
+
+        /* Dynamic Theme Overrides for standard Bootstrap classes */
+        .card, .modal-content {
+            background-color: var(--admin-panel) !important;
+            border: 1px solid var(--admin-border) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+            transition: all 0.3s ease;
+            color: var(--admin-text) !important;
+        }
+        [data-theme="dark"] .card, [data-theme="dark"] .modal-content {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2) !important;
+        }
+        .card-header {
+            background-color: transparent !important;
+            border-bottom: 1px solid var(--admin-border) !important;
+            padding: 20px 25px !important;
+        }
+        .bg-white {
+            background-color: var(--admin-panel) !important;
+        }
+        .shadow-sm {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important;
+        }
+        [data-theme="dark"] .shadow-sm {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+        }
+
+        /* Essential components for admin pages */
+        .admin-card {
+            background-color: var(--admin-panel);
+            border: 1px solid var(--admin-border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+        }
+
+        .form-control, .form-select, select, option {
+            background-color: var(--admin-bg) !important;
+            border: 1px solid var(--admin-border) !important;
+            color: var(--admin-text) !important;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .form-control:focus, .form-select:focus, select:focus {
+            border-color: var(--admin-secondary) !important;
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.15) !important;
+            background-color: var(--admin-panel) !important;
+        }
+
+        .form-select, select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f3f4f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 0.75rem center !important;
+            background-size: 16px 12px !important;
+        }
+
+        .form-control::placeholder {
+            color: var(--admin-text-muted);
+            opacity: 0.6;
+        }
+        
+        .form-label {
+            color: var(--admin-text);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-admin-primary {
+            background-color: var(--admin-secondary);
+            color: #000;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(74, 222, 128, 0.2);
+        }
+
+        .btn-admin-primary:hover {
+            background-color: #5ff897;
+            color: #000;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(74, 222, 128, 0.35);
+        }
+
+        /* Utilities */
+        .text-admin-text { color: var(--admin-text) !important; }
+        .text-admin-muted { color: var(--admin-text-muted) !important; }
+        .bg-admin-panel { background-color: var(--admin-panel) !important; }
+        .bg-admin-bg { background-color: var(--admin-bg) !important; }
+        .border-admin { border-color: var(--admin-border) !important; }
+
+        /* Shared Tables - High Contrast */
+        .table {
+            color: var(--admin-text) !important;
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--admin-text);
+            --bs-table-striped-bg: rgba(255,255,255,0.02);
+            --bs-table-hover-bg: rgba(74, 222, 128, 0.05); /* subtle emerald hover */
+            --bs-table-hover-color: var(--admin-text);
+            background-color: transparent !important;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+        [data-theme="dark"] .table-light, [data-theme="dark"] .table-light th {
+            background-color: rgba(255,255,255,0.03) !important;
+            color: var(--admin-text-muted) !important;
+            border-color: var(--admin-border) !important;
+        }
+
+        .table > thead {
+            background-color: rgba(255,255,255,0.02) !important;
+            border-bottom: 2px solid var(--admin-border);
+        }
+
+        .table th {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: var(--admin-text-muted) !important;
+            padding: 18px 20px;
+            border: none !important;
+        }
+
+        .table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--admin-border) !important;
+            font-size: 0.95rem;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--admin-border);
+        }
+        
+        /* Dark mode scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        [data-theme="dark"] ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb {
+            background: #222;
+            border-radius: 5px;
+            border: 2px solid #000;
+        }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+            background: #333;
+        }
+
+        .theme-toggle-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--admin-border);
+            color: var(--admin-text);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+        
+        .theme-toggle-btn:hover {
+            background: var(--admin-secondary);
+            color: #000;
+            border-color: var(--admin-secondary);
+            transform: rotate(15deg);
+        }
+
+        /* Summernote Dark Mode Fixes - Critical for visibility */
+        .note-editor.note-frame {
+            border: 1px solid var(--admin-border) !important;
+            background: var(--admin-panel) !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        .note-editor.note-frame .note-editing-area .note-editable {
+            color: var(--admin-text) !important;
+            background: var(--admin-panel) !important;
+            padding: 20px !important;
+        }
+        
+        /* Fix inline black text in dark mode */
+        [data-theme="dark"] .note-editable font[color="#000000"],
+        [data-theme="dark"] .note-editable span[style*="color: rgb(0, 0, 0)"],
+        [data-theme="dark"] .note-editable span[style*="color: #000000"],
+        [data-theme="dark"] .note-editable span[style*="color: black"],
+        [data-theme="dark"] .note-editable b[style*="color: #000000"] {
+            color: #f3f4f6 !important;
+        }
+        
+        .note-editor .note-toolbar {
+            background: var(--admin-bg) !important;
+            border-bottom: 1px solid var(--admin-border) !important;
+            padding: 10px !important;
+        }
+        .note-btn {
+            color: var(--admin-text) !important;
+            background: var(--admin-panel) !important;
+            border: 1px solid var(--admin-border) !important;
+            border-radius: 6px !important;
+            transition: all 0.2s ease;
+        }
+        .note-btn:hover {
+            background: var(--admin-secondary) !important;
+            color: #000 !important;
+        }
+        .note-dropdown-menu {
+            background: var(--admin-panel) !important;
+            border: 1px solid var(--admin-border) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+            border-radius: 8px !important;
+        }
+        .note-dropdown-item {
+            color: var(--admin-text) !important;
+        }
+        .note-dropdown-item:hover {
+            background: var(--admin-secondary) !important;
+            color: #000 !important;
+        }
+        .note-modal-content {
+            background: var(--admin-panel) !important;
+            color: var(--admin-text) !important;
+            border: 1px solid var(--admin-border) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3) !important;
+        }
+        .note-modal-header {
+            border-bottom: 1px solid var(--admin-border) !important;
+        }
+        .note-modal-title {
+            color: var(--admin-text) !important;
+            font-weight: 600;
+        }
+        .note-modal .close {
+            color: var(--admin-text) !important;
+            opacity: 0.8;
+            text-shadow: none;
+        }
+        .note-form-label {
+            color: var(--admin-text) !important;
+            font-weight: 500;
+        }
+        .note-input {
+            background: var(--admin-bg) !important;
+            color: var(--admin-text) !important;
+            border: 1px solid var(--admin-border) !important;
+            border-radius: 8px !important;
+        }
+        .note-input:focus {
+            border-color: var(--admin-secondary) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="/Admin/Index">
+                <img src="~/images/logo.png" alt="HM Korozyon Logo" asp-append-version="true" />
+            </a>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.EndsWith("/Index") == true ? "active" : "")" href="/Admin/Index">
+                    <i class="fas fa-home"></i> Gösterge Paneli
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Settings") == true ? "active" : "")" href="/Admin/Settings">
+                    <i class="fas fa-desktop"></i> Sayfa Ayarları
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Products") == true ? "active" : "")" href="/Admin/Products">
+                    <i class="fas fa-box-open"></i> Ürün Yönetimi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Categories") == true ? "active" : "")" href="/Admin/Categories">
+                    <i class="fas fa-tags"></i> Kategori Yönetimi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Services") == true ? "active" : "")" href="/Admin/Services">
+                    <i class="fas fa-cogs"></i> Hizmet Yönetimi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/ServiceCategories") == true ? "active" : "")" href="/Admin/ServiceCategories">
+                    <i class="fas fa-sitemap"></i> Hizmet Kategorileri
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Blog") == true ? "active" : "")" href="/Admin/Blog">
+                    <i class="fas fa-blog"></i> Blog Yönetimi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Gallery") == true ? "active" : "")" href="/Admin/Gallery">
+                    <i class="fas fa-images"></i> Galeri Yönetimi
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/ThemeSettings") == true ? "active" : "")" href="/Admin/ThemeSettings">
+                    <i class="fas fa-palette"></i> Tema Ayarları
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("/Inbox") == true ? "active" : "")" href="/Admin/Inbox">
+                    <i class="fas fa-envelope"></i> Gelen Mesajlar
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <a href="/Logout" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Çıkış Yap
+            </a>
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="/" target="_blank" style="color: var(--admin-text-muted); text-decoration: none; font-size: 0.9rem;">
+                    <i class="fas fa-external-link-alt"></i> Siteyi Görüntüle
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-navbar">
+            <h2 class="page-title">@ViewData["Title"]</h2>
+            <div class="admin-profile">
+                <button class="theme-toggle-btn" id="themeToggleBtn" title="Tema Değiştir">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <span style="color: var(--admin-text-muted); font-weight: 500;">Hoşgeldin, Admin</span>
+                <div class="admin-avatar">A</div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Summernote JS -->
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const currentTheme = localStorage.getItem('admin-theme') || 'light';
+            
+            function setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('admin-theme', theme);
+                
+                if(theme === 'dark') {
+                    themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+            }
+            
+            // Set initial theme
+            setTheme(currentTheme);
+            
+            // Toggle listener
+            themeToggleBtn.addEventListener('click', () => {
+                const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+            });
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

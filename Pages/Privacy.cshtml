@@ -1,0 +1,49 @@
+@page
+@* Gizlilik Politikası sayfası: KVKK, çerez ve veri gizliliği bilgilendirme metinlerini gösterir. *@
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Gizlilik Politikası";
+}
+
+<div class="container section-padding">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <h1 class="mb-4" style="color: var(--primary-color);" data-lang="privacy-title">Gizlilik Politikası</h1>
+            
+            <div class="privacy-content" style="color: var(--text-color); font-size: 1.05rem; line-height: 1.8;">
+                <p><strong data-lang="privacy-update">Son Güncelleme Tarihi:</strong> @DateTime.Now.ToString("dd.MM.yyyy")</p>
+
+                <p data-lang="privacy-intro"><strong>HMKOROZYON MÜHENDİSLİK MÜŞAVİRLİK OTOMOTİV SAN. ve TİC. LTD. ŞTİ.</strong> ("Şirketimiz" veya "HM Korozyon") olarak, web sitemizi (hmkorozyon.com) ziyaret eden kullanıcılarımızın ("Kullanıcı") kişisel verilerinin korunmasına ve gizlilik haklarına saygı duyuyoruz. Bu sayfa, hangi verilerin toplandığı, bu verilerin nasıl kullanıldığı ve güvence altına alındığı hakkında sizi bilgilendirmeyi amaçlamaktadır.</p>
+
+                <h3 class="mt-5 mb-3" style="color: var(--accent-color);" data-lang="privacy-h1">1. Toplanan Kişisel Veriler ve Toplanma Yöntemi</h3>
+                <p data-lang="privacy-p1">Web sitemizi ziyaretiniz sırasında, doğrudan bizimle paylaştığınız veriler (iletişim formları vasıtasıyla ad, soyad, e-posta adresi, telefon numarası) ve otomatik yollarla toplanan veriler (IP adresi, tarayıcia türü, ziyaret süresi vb.) işlenebilmektedir.</p>
+
+                <h3 class="mt-5 mb-3" style="color: var(--accent-color);" data-lang="privacy-h2">2. Kişisel Verilerin İşlenme Amaçları</h3>
+                <p data-lang="privacy-p2">Tarafımızca toplanan kişisel verileriniz aşağıdaki amaçlar dahilinde kullanılmaktadır:</p>
+                <ul style="padding-left: 20px; margin-bottom: 20px;">
+                    <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--secondary-color); margin-right: 8px;"></i><span data-lang="privacy-l2-1">Gelen talep, öneri ve şikayetlerin değerlendirilmesi,</span></li>
+                    <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--secondary-color); margin-right: 8px;"></i><span data-lang="privacy-l2-2">Ürün ve hizmetlerimiz hakkında tarafınıza bilgi verilmesi,</span></li>
+                    <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--secondary-color); margin-right: 8px;"></i><span data-lang="privacy-l2-3">Web sitemizin güvenliğinin sağlanması ve yasal zorunlulukların ifası,</span></li>
+                    <li style="margin-bottom: 8px;"><i class="fas fa-check" style="color: var(--secondary-color); margin-right: 8px;"></i><span data-lang="privacy-l2-4">Ziyaretçi istatistiklerinin anonim olarak analiz edilerek hizmet kalitemizin artırılması.</span></li>
+                </ul>
+
+                <h3 class="mt-5 mb-3" style="color: var(--accent-color);" data-lang="privacy-h3">3. Kişisel Verilerin Üçüncü Kişilere Aktarımı</h3>
+                <p data-lang="privacy-p3">Şirketimiz, kişisel verilerinizi yasal zorunluluklar haricinde, ticari amaçla üçüncü şahıslara satmaz veya kiralama yapmaz. Yalnızca hukuki zorunlulukların gerektirdiği durumlarda yetkili kamu kurum ve kuruluşları ile veri paylaşımı yapılabilmektedir.</p>
+
+                <h3 class="mt-5 mb-3" style="color: var(--accent-color);" data-lang="privacy-h4">4. Çerezler (Cookies) Politikası</h3>
+                <p data-lang="privacy-p4">Web sitemizde, ziyaretçi deneyimini artırmak ve performans ölçümü yapmak amacıyla çerezler kullanılmaktadır. Tarayıcınızın ayarlarını değiştirerek çerezleri reddedebilir veya bir çerez gönderildiğinde uyarı almayı tercih edebilirsiniz.</p>
+
+                <h3 class="mt-5 mb-3" style="color: var(--accent-color);" data-lang="privacy-h5">5. İlgili Kişinin Hakları (KVKK Madde 11)</h3>
+                <p data-lang="privacy-p5">Kişisel veri sahibi olarak 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca Şirketimize başvurarak verilerinizin işlenip işlenmediğini öğrenme, yanlış işlenen verilerin düzeltilmesini, silinmesini veya anonim hale getirilmesini talep etme haklarına sahipsiniz.</p>
+
+                <h3 class="mt-5 mb-3" style="color: var(--accent-color);" data-lang="privacy-h6">6. İletişim Bilgileri</h3>
+                <p data-lang="privacy-p6">Gizlilik Politikası ile ilgili her türlü soru ve talebiniz için bize aşağıdaki yollardan ulaşabilirsiniz:</p>
+                <div style="background: var(--bg-card); padding: 25px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 20px;">
+                    <p style="margin-bottom: 5px;"><span data-lang="privacy-contact-addr"><strong>Adres:</strong> Eyüp Sultan Mah. Sekmen Cad. No:16 Sancaktepe / İSTANBUL</span></p>
+                    <p style="margin-bottom: 5px;"><span data-lang="privacy-contact-phone"><strong>Telefon:</strong> +90 216 561 39 88</span></p>
+                    <p style="margin-bottom: 0;"><span data-lang="privacy-contact-email"><strong>E-posta:</strong></span> <a href="mailto:@(ViewData["GlobalEmail"] ?? "info@hmkorozyon.com")" style="color: var(--secondary-color); font-weight: 600;">@(ViewData["GlobalEmail"] ?? "info@hmkorozyon.com")</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

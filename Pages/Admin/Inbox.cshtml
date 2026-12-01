@@ -1,0 +1,618 @@
+@page
+@* Admin Gelen Mesajlar sayfası: İletişim formundan gelen normal mesajları (messages.json) ve PostgreSQL veritabanındaki spam kutusunu yönetir. *@
+@model HmKorozyon.Pages.Admin.InboxModel
+@{
+    ViewData["Title"] = "Gelen Mesajlar";
+    Layout = "_AdminLayout";
+}
+
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var tokens = Antiforgery.GetAndStoreTokens(HttpContext);
+}
+<input type="hidden" id="afToken" name="__RequestVerificationToken" value="@tokens.RequestToken" />
+<input type="hidden" id="currentActiveTab" value="@Model.ActiveTab" />
+
+<style>
+    .message-cell {
+        font-size: 0.9rem;
+        color: var(--admin-text-muted);
+        line-height: 1.45;
+        word-break: break-word;
+        max-width: 380px;
+    }
+    .message-collapsed {
+        max-height: 52px;
+        overflow: hidden;
+        position: relative;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        transition: max-height 0.3s ease-out;
+    }
+    .message-expanded {
+        max-height: 4000px !important;
+        overflow: visible !important;
+        display: block !important;
+        -webkit-line-clamp: unset !important;
+        transition: max-height 0.4s ease-in;
+    }
+    .toggle-msg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #38bdf8;
+        background: transparent;
+        border: none;
+        padding: 4px 0 0 0;
+        cursor: pointer;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    .toggle-msg-btn:hover {
+        color: #7dd3fc;
+        text-decoration: underline;
+    }
+    .toggle-msg-btn i {
+        font-size: 0.75rem;
+    }
+
+    /* Custom Inbox Tabs */
+    .inbox-nav-pills {
+        gap: 10px;
+        border-bottom: 1px solid var(--admin-border);
+        padding-bottom: 15px;
+    }
+    .inbox-nav-pills .nav-link {
+        border-radius: 10px;
+        padding: 10px 22px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--admin-text-muted);
+        border: 1px solid var(--admin-border);
+        background: rgba(0, 0, 0, 0.03);
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+    }
+    [data-theme="dark"] .inbox-nav-pills .nav-link {
+        background: rgba(255, 255, 255, 0.04);
+    }
+    .inbox-nav-pills .nav-link:hover {
+        color: var(--admin-text);
+        background: rgba(0, 0, 0, 0.07);
+        transform: translateY(-1px);
+    }
+    [data-theme="dark"] .inbox-nav-pills .nav-link:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+    .inbox-nav-pills .nav-link.active-inbox {
+        background: #0d6efd !important;
+        color: #fff !important;
+        border-color: #0d6efd !important;
+        box-shadow: 0 4px 14px rgba(13, 110, 253, 0.35);
+    }
+    .inbox-nav-pills .nav-link.active-spam {
+        background: #ef4444 !important;
+        color: #fff !important;
+        border-color: #ef4444 !important;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    }
+
+    .spam-badge-reason {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: rgba(239, 68, 68, 0.12);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    [data-theme="dark"] .spam-badge-reason {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+        border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-not-spam {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        font-weight: 600;
+        font-size: 0.82rem;
+        padding: 5px 12px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+    .btn-not-spam:hover {
+        background: #10b981;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-mark-spam {
+        background: rgba(245, 158, 11, 0.12);
+        color: #d97706;
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        font-weight: 600;
+        font-size: 0.82rem;
+        padding: 5px 10px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+    .btn-mark-spam:hover {
+        background: #f59e0b;
+        color: #ffffff;
+    }
+</style>
+
+<div class="admin-card">
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="alert alert-@(Model.StatusType ?? "success") alert-dismissible fade show mb-4 d-flex align-items-center" role="alert">
+            <i class="fas @(Model.StatusType == "warning" ? "fa-exclamation-triangle" : "fa-check-circle") me-2 fs-5"></i>
+            <div>@Model.StatusMessage</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h5 class="text-admin-text m-0"><i class="fas fa-envelope-open-text me-2 text-primary"></i> İletişim Formu Mesajları</h5>
+            <p class="text-admin-muted small mt-1 mb-0">Web sitesinden size gönderilen mesajları okuyabilir, spam filtrelerini yönetebilirsiniz.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button id="notificationToggle" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-volume-up me-1"></i> Sesli Bildirim: <span id="toggleText">Açık</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sekmeler: Gelen Kutusu ve Spam Kutusu -->
+    <ul class="nav inbox-nav-pills mb-4" id="inboxTabs">
+        <li class="nav-item">
+            <a class="nav-link @(Model.ActiveTab == "inbox" ? "active-inbox" : "")" href="/Admin/Inbox?tab=inbox">
+                <i class="fas fa-inbox me-2"></i> Gelen Kutusu
+                <span class="badge @(Model.ActiveTab == "inbox" ? "bg-white text-primary" : "bg-primary") ms-2 rounded-pill" id="inboxCountBadge">
+                    @Model.InboxMessages.Count
+                </span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.ActiveTab == "spam" ? "active-spam" : "")" href="/Admin/Inbox?tab=spam">
+                <i class="fas fa-shield-virus me-2"></i> Spam Kutusu
+                <span class="badge @(Model.ActiveTab == "spam" ? "bg-white text-danger" : "bg-danger") ms-2 rounded-pill" id="spamCountBadge">
+                    @Model.SpamMessages.Count
+                </span>
+            </a>
+        </li>
+    </ul>
+
+    @if (Model.ActiveTab == "spam")
+    {
+        @if (!string.IsNullOrEmpty(Model.DbError))
+        {
+            <div class="alert alert-danger d-flex align-items-start gap-3 p-3 mb-4 rounded-3">
+                <i class="fas fa-database fs-4 mt-1"></i>
+                <div>
+                    <div class="fw-bold mb-1">PostgreSQL Veritabanı Bağlantısı Kurulamadı</div>
+                    <div class="small mb-1">
+                        Lütfen <code>appsettings.json</code> dosyasındaki <code>ConnectionStrings:SpamDatabase</code> alanına geçerli PostgreSQL şifrenizi yazın.
+                    </div>
+                    <div class="small opacity-75"><strong>Detay:</strong> @Model.DbError</div>
+                </div>
+            </div>
+        }
+
+        <!-- SPAM KUTUSU GÖRÜNÜMÜ -->
+        <div class="alert d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 border-0 flex-wrap gap-3" 
+             style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b !important; color: var(--admin-text);">
+            <div class="d-flex align-items-center">
+                <div class="me-3 fs-3 text-warning">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <div class="fw-bold mb-1">Akıllı Spam Filtresi & Bot Koruması</div>
+                    <div class="small text-admin-muted">
+                        Tuzak alanları (honeypot), aşırı hızlı gönderim veya bot anahtar kelimeleri nedeniyle engellenen iletiler burada tutulur. 
+                        Yanlışlıkla spama düşen gerçek kullanıcı mesajı varsa <strong>"Spam Değil"</strong> butonuna basarak doğrudan Gelen Kutusuna aktarabilirsiniz.
+                    </div>
+                </div>
+            </div>
+            @if (Model.SpamMessages.Count > 0)
+            {
+                <form method="post" asp-page-handler="ClearAllSpam" onsubmit="return confirm('Spam kutusundaki TÜM mesajları kalıcı olarak silmek istediğinize emin misiniz?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="fas fa-trash-alt me-1"></i> Tüm Spamı Temizle
+                    </button>
+                </form>
+            }
+        </div>
+
+        <div class="table-responsive">
+            @if (Model.SpamMessages.Count == 0)
+            {
+                <div id="noSpamContainer" class="text-center py-5">
+                    <div class="mb-3" style="font-size: 3.5rem; color: #10b981;">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                    <h6 class="fw-bold text-admin-text">Spam Kutusu Temiz!</h6>
+                    <p class="text-admin-muted m-0 small">Şu anda spam olarak algılanan veya şüpheli görülen herhangi bir mesaj bulunmuyor.</p>
+                </div>
+                
+                <table id="spamTable" class="table table-hover table-borderless align-middle d-none" style="color: var(--admin-text);">
+                    <thead style="background: rgba(0,0,0,0.05); border-bottom: 2px solid var(--admin-border);">
+                        <tr>
+                            <th width="120">Tarih</th>
+                            <th>Gönderen</th>
+                            <th>E-posta</th>
+                            <th>Konu</th>
+                            <th width="30%">Mesaj</th>
+                            <th>Tespit Nedeni</th>
+                            <th width="150" class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="spamBody"></tbody>
+                </table>
+            }
+            else
+            {
+                <table id="spamTable" class="table table-hover table-borderless align-middle" style="color: var(--admin-text);">
+                    <thead style="background: rgba(0,0,0,0.05); border-bottom: 2px solid var(--admin-border);">
+                        <tr>
+                            <th width="120">Tarih</th>
+                            <th>Gönderen</th>
+                            <th>E-posta</th>
+                            <th>Konu</th>
+                            <th width="30%">Mesaj</th>
+                            <th>Tespit Nedeni</th>
+                            <th width="160" class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="spamBody">
+                        @foreach (var msg in Model.SpamMessages)
+                        {
+                            <tr style="border-bottom: 1px solid var(--admin-border);">
+                                <td style="white-space: nowrap; font-size: 0.85rem; color: var(--admin-text-muted);">@msg.Date</td>
+                                <td>
+                                    <div class="fw-bold" style="color: var(--admin-secondary);">@msg.Name</div>
+                                    <small class="text-admin-muted">@msg.Phone</small>
+                                </td>
+                                <td><a href="mailto:@msg.Email" style="color: var(--admin-text);">@msg.Email</a></td>
+                                <td class="fw-medium">@msg.Subject</td>
+                                <td class="message-cell">
+                                    @if (!string.IsNullOrEmpty(msg.Message) && msg.Message.Length > 100)
+                                    {
+                                        <div class="message-collapsed">@msg.Message</div>
+                                        <button type="button" class="toggle-msg-btn" onclick="toggleMessage(this)">
+                                            <i class="fas fa-chevron-down"></i> Devamını Oku
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div>@msg.Message</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="spam-badge-reason" title="@msg.SpamReason">
+                                        <i class="fas fa-robot"></i> @(string.IsNullOrEmpty(msg.SpamReason) ? "Otomatik Filtre" : msg.SpamReason)
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <!-- SPAM DEĞİL BUTONU (Gelen Kutusuna Aktarır) -->
+                                        <form method="post" asp-page-handler="MarkNotSpam" asp-route-id="@msg.Id" class="d-inline">
+                                            <button type="submit" class="btn-not-spam" title="Spam Değil - Gelen Kutusuna Taşı">
+                                                <i class="fas fa-check me-1"></i> Spam Değil
+                                            </button>
+                                        </form>
+
+                                        <!-- KALICI SİL -->
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@msg.Id" asp-route-tab="spam" class="d-inline" onsubmit="return confirm('Bu mesajı kalıcı olarak silmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- GELEN KUTUSU GÖRÜNÜMÜ -->
+        <div class="table-responsive">
+            @if (Model.InboxMessages.Count == 0)
+            {
+                <div id="noMessagesContainer" class="text-center py-5">
+                    <i class="fas fa-inbox mb-3 text-admin-muted" style="font-size: 3rem;"></i>
+                    <p class="text-admin-muted m-0">Gelen kutunuzda henüz hiç mesaj yok.</p>
+                </div>
+                
+                <table id="messageTable" class="table table-hover table-borderless align-middle d-none" style="color: var(--admin-text);">
+                    <thead style="background: rgba(0,0,0,0.05); border-bottom: 2px solid var(--admin-border);">
+                        <tr>
+                            <th width="120">Tarih</th>
+                            <th>Gönderen</th>
+                            <th>E-posta</th>
+                            <th>Konu</th>
+                            <th width="35%">Mesaj</th>
+                            <th width="140" class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messageBody"></tbody>
+                </table>
+            }
+            else
+            {
+                <table id="messageTable" class="table table-hover table-borderless align-middle" style="color: var(--admin-text);">
+                    <thead style="background: rgba(0,0,0,0.05); border-bottom: 2px solid var(--admin-border);">
+                        <tr>
+                            <th width="120">Tarih</th>
+                            <th>Gönderen</th>
+                            <th>E-posta</th>
+                            <th>Konu</th>
+                            <th width="35%">Mesaj</th>
+                            <th width="140" class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messageBody">
+                        @foreach (var msg in Model.InboxMessages)
+                        {
+                            <tr style="border-bottom: 1px solid var(--admin-border);">
+                                <td style="white-space: nowrap; font-size: 0.85rem; color: var(--admin-text-muted);">@msg.Date</td>
+                                <td>
+                                    <div class="fw-bold" style="color: var(--admin-secondary);">@msg.Name</div>
+                                    <small class="text-admin-muted">@msg.Phone</small>
+                                </td>
+                                <td><a href="mailto:@msg.Email" style="color: var(--admin-text);">@msg.Email</a></td>
+                                <td class="fw-medium">@msg.Subject</td>
+                                <td class="message-cell">
+                                    @if (!string.IsNullOrEmpty(msg.Message) && msg.Message.Length > 120)
+                                    {
+                                        <div class="message-collapsed">@msg.Message</div>
+                                        <button type="button" class="toggle-msg-btn" onclick="toggleMessage(this)">
+                                            <i class="fas fa-chevron-down"></i> Devamını Oku
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div>@msg.Message</div>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <!-- SPAM'E TAŞI BUTONU -->
+                                        <form method="post" asp-page-handler="MarkSpam" asp-route-id="@msg.Id" class="d-inline" onsubmit="return confirm('Bu mesajı spam kutusuna taşımak istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn-mark-spam" title="Spam Kutusuna Taşı">
+                                                <i class="fas fa-shield-alt me-1"></i> Spam
+                                            </button>
+                                        </form>
+
+                                        <!-- KALICI SİL -->
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@msg.Id" asp-route-tab="inbox" class="d-inline" onsubmit="return confirm('Bu mesajı kalıcı olarak silmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script>
+        function toggleMessage(btn) {
+            const textDiv = btn.previousElementSibling;
+            if (!textDiv) return;
+            const isCollapsed = textDiv.classList.contains('message-collapsed');
+
+            if (isCollapsed) {
+                textDiv.classList.remove('message-collapsed');
+                textDiv.classList.add('message-expanded');
+                btn.innerHTML = '<i class="fas fa-chevron-up"></i> Küçült';
+            } else {
+                textDiv.classList.remove('message-expanded');
+                textDiv.classList.add('message-collapsed');
+                btn.innerHTML = '<i class="fas fa-chevron-down"></i> Devamını Oku';
+            }
+        }
+
+        function formatMessageHtml(rawText) {
+            if (!rawText) return '';
+            const escaped = rawText
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+
+            if (rawText.length > 120) {
+                return `
+                    <div class="message-collapsed">${escaped}</div>
+                    <button type="button" class="toggle-msg-btn" onclick="toggleMessage(this)">
+                        <i class="fas fa-chevron-down"></i> Devamını Oku
+                    </button>
+                `;
+            }
+            return `<div>${escaped}</div>`;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            let soundEnabled = true;
+            const toggleBtn = document.getElementById('notificationToggle');
+            const toggleText = document.getElementById('toggleText');
+            const currentTab = document.getElementById('currentActiveTab')?.value || 'inbox';
+            
+            // Notification Chime Sound
+            const notificationSound = new Audio("data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//MUxAAAAAAAABmQAIAAAAByQAMAAAAAxlS6EAAAAAAAAFf8o9f8o/w8LPCz/8xTEOAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEYAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEgAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTELAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEMAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEQAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEgAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEcAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEkAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEoAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEsAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTEwAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTE0AAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTE4AAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTE8AAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTFIAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTFMAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/8xTFUAAAAAAAByQAgAAAAAnJAAgAAAAAxlS8PAAAAAAAAFf8o9f8o/w8LPCz/");
+            notificationSound.volume = 0.4;
+
+            toggleBtn.addEventListener('click', function () {
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) {
+                    toggleBtn.className = 'btn btn-outline-primary btn-sm';
+                    toggleBtn.innerHTML = '<i class="fas fa-volume-up me-1"></i> Sesli Bildirim: <span id="toggleText">Açık</span>';
+                } else {
+                    toggleBtn.className = 'btn btn-outline-secondary btn-sm';
+                    toggleBtn.innerHTML = '<i class="fas fa-volume-mute me-1"></i> Sesli Bildirim: <span id="toggleText">Kapalı</span>';
+                }
+            });
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/messageHub")
+                .withAutomaticReconnect()
+                .build();
+
+            connection.on("ReceiveMessage", function (message) {
+                // Play sound if enabled
+                if (soundEnabled) {
+                    notificationSound.play().catch(e => console.log("Sound play error:", e));
+                }
+
+                const tokenElement = document.getElementById('afToken');
+                const tokenValue = tokenElement ? tokenElement.value : '';
+
+                if (message.isSpam) {
+                    // Update spam badge
+                    const spamBadge = document.getElementById('spamCountBadge');
+                    if (spamBadge) {
+                        let count = parseInt(spamBadge.textContent.trim()) || 0;
+                        spamBadge.textContent = count + 1;
+                    }
+
+                    // If currently on spam tab, append to spam table
+                    if (currentTab === 'spam') {
+                        const noSpamContainer = document.getElementById('noSpamContainer');
+                        const spamTable = document.getElementById('spamTable');
+                        if (noSpamContainer && !noSpamContainer.classList.contains('d-none')) {
+                            noSpamContainer.classList.add('d-none');
+                            spamTable.classList.remove('d-none');
+                        }
+
+                        const tbody = document.getElementById('spamBody');
+                        if (tbody) {
+                            const newRow = document.createElement('tr');
+                            newRow.style.borderBottom = '1px solid var(--admin-border)';
+                            newRow.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+
+                            newRow.innerHTML = `
+                                <td style="white-space: nowrap; font-size: 0.85rem; color: var(--admin-text-muted);">${message.date}</td>
+                                <td>
+                                    <div class="fw-bold" style="color: var(--admin-secondary);">${message.name}</div>
+                                    <small class="text-admin-muted">${message.phone}</small>
+                                </td>
+                                <td><a href="mailto:${message.email}" style="color: var(--admin-text);">${message.email}</a></td>
+                                <td class="fw-medium">${message.subject}</td>
+                                <td class="message-cell">${formatMessageHtml(message.message)}</td>
+                                <td>
+                                    <span class="spam-badge-reason" title="${message.spamReason || ''}">
+                                        <i class="fas fa-robot"></i> ${message.spamReason || 'Otomatik Filtre'}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/Admin/Inbox?handler=MarkNotSpam&id=${message.id}" class="d-inline">
+                                            <input type="hidden" name="__RequestVerificationToken" value="${tokenValue}">
+                                            <button type="submit" class="btn-not-spam" title="Spam Değil - Gelen Kutusuna Taşı">
+                                                <i class="fas fa-check me-1"></i> Spam Değil
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/Admin/Inbox?handler=Delete&id=${message.id}&tab=spam" class="d-inline" onsubmit="return confirm('Bu mesajı kalıcı olarak silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="__RequestVerificationToken" value="${tokenValue}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            `;
+                            tbody.insertBefore(newRow, tbody.firstChild);
+                            setTimeout(() => {
+                                newRow.style.transition = 'background-color 2s';
+                                newRow.style.backgroundColor = 'transparent';
+                            }, 5000);
+                        }
+                    }
+                } else {
+                    // Normal inbox message
+                    const inboxBadge = document.getElementById('inboxCountBadge');
+                    if (inboxBadge) {
+                        let count = parseInt(inboxBadge.textContent.trim()) || 0;
+                        inboxBadge.textContent = count + 1;
+                    }
+
+                    // If currently on inbox tab, append to inbox table
+                    if (currentTab === 'inbox') {
+                        const noMessagesContainer = document.getElementById('noMessagesContainer');
+                        const messageTable = document.getElementById('messageTable');
+                        if (noMessagesContainer && !noMessagesContainer.classList.contains('d-none')) {
+                            noMessagesContainer.classList.add('d-none');
+                            messageTable.classList.remove('d-none');
+                        }
+
+                        const tbody = document.getElementById('messageBody');
+                        if (tbody) {
+                            const newRow = document.createElement('tr');
+                            newRow.style.borderBottom = '1px solid var(--admin-border)';
+                            newRow.style.backgroundColor = 'rgba(13, 110, 253, 0.15)';
+
+                            newRow.innerHTML = `
+                                <td style="white-space: nowrap; font-size: 0.85rem; color: var(--admin-text-muted);">${message.date}</td>
+                                <td>
+                                    <div class="fw-bold" style="color: var(--admin-secondary);">${message.name}</div>
+                                    <small class="text-admin-muted">${message.phone}</small>
+                                </td>
+                                <td><a href="mailto:${message.email}" style="color: var(--admin-text);">${message.email}</a></td>
+                                <td class="fw-medium">${message.subject}</td>
+                                <td class="message-cell">${formatMessageHtml(message.message)}</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form method="post" action="/Admin/Inbox?handler=MarkSpam&id=${message.id}" class="d-inline" onsubmit="return confirm('Bu mesajı spam kutusuna taşımak istediğinize emin misiniz?');">
+                                            <input type="hidden" name="__RequestVerificationToken" value="${tokenValue}">
+                                            <button type="submit" class="btn-mark-spam" title="Spam Kutusuna Taşı">
+                                                <i class="fas fa-shield-alt me-1"></i> Spam
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/Admin/Inbox?handler=Delete&id=${message.id}&tab=inbox" class="d-inline" onsubmit="return confirm('Bu mesajı kalıcı olarak silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="__RequestVerificationToken" value="${tokenValue}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            `;
+                            tbody.insertBefore(newRow, tbody.firstChild);
+                            setTimeout(() => {
+                                newRow.style.transition = 'background-color 2s';
+                                newRow.style.backgroundColor = 'transparent';
+                            }, 5000);
+                        }
+                    }
+                }
+            });
+
+            connection.start().catch(function (err) {
+                console.error(err.toString());
+            });
+        });
+    </script>
+}

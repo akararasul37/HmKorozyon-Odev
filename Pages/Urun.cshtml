@@ -1,0 +1,68 @@
+@page "{id}"
+@* Ürün detay sayfası: URL üzerinden gelen ID parametresine göre (/Urun/{id}) ilgili ürünün teknik özelliklerini, görsellerini ve datasheet PDF'ini gösterir. *@
+@model HmKorozyon.Pages.UrunModel
+@{
+    ViewData["Title"] = Model.Product?.Name ?? "Ürün Detayı";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container-custom">
+        <div class="row align-items-center">
+            
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <div class="product-gallery">
+                    <div class="main-image-container" style="background: #f8f9fa; border-radius: 12px; padding: 40px; text-align: center; border: 1px solid var(--border-color); box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                        @if (Model.Product != null && !string.IsNullOrEmpty(Model.Product.ImagePath))
+                        {
+                            <img src="@Model.Product.ImagePath" alt="@Model.Product.Name" class="img-fluid" style="max-height: 400px; object-fit: contain;" data-tr-alt="@Model.Product.Name" data-en-alt="@Model.Product.Name_EN">
+                        }
+                        else if (Model.Product != null && !string.IsNullOrEmpty(Model.Product.IconClass))
+                        {
+                            <i class="@Model.Product.IconClass" style="font-size: 8rem; color: var(--secondary-color);"></i>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 ps-lg-5">
+                <div class="product-details">
+                    <div class="section-badge mb-3" data-lang="click-detail">ÜRÜN DETAYI</div>
+                    <h1 class="product-title" style="color: var(--primary-color); font-weight: 700; margin-bottom: 20px;" data-tr="@Model.Product?.Name" data-en="@Model.Product?.Name_EN">@Model.Product?.Name</h1>
+                    
+                    <div class="product-description mb-4" style="color: var(--text-color);">
+                        @if (Model.Product != null && !string.IsNullOrEmpty(Model.Product.PageContent))
+                        {
+                            <div data-tr="@Model.Product.PageContent" data-en="@Model.Product.PageContent_EN">
+                                @Html.Raw(Model.Product.PageContent)
+                            </div>
+                        }
+                        else
+                        {
+                            <p style="font-size: 1.1rem; line-height: 1.8;" data-tr="@Model.Product?.Description" data-en="@Model.Product?.Description_EN">
+                                @Model.Product?.Description
+                            </p>
+                        }
+                    </div>
+
+                    <div class="action-buttons mt-5 d-flex gap-3">
+                        <a href="/Contact" class="c-btn c-btn-primary">
+                            <i class="fas fa-envelope me-2"></i> <span data-lang="prod-ask-quote">TEKLİF İSTE</span>
+                        </a>
+                        @if (Model.Product != null && !string.IsNullOrEmpty(Model.Product.DataSheetPath))
+                        {
+                            <a href="@Model.Product.DataSheetPath" target="_blank" class="c-btn c-btn-primary" style="background-color: #e74c3c; border-color: #e74c3c;" download>
+                                <i class="fas fa-file-pdf me-2"></i> <span data-lang="prod-download-ds">DATA SHEET İNDİR</span>
+                            </a>
+                        }
+                        <a href="/Products" class="c-btn c-btn-outline">
+                            <i class="fas fa-arrow-left me-2"></i> <span data-lang="prod-back-to-list">ÜRÜNLERE DÖN</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>

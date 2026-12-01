@@ -1,0 +1,41 @@
+@page
+@* Referans Elektrotlar ürün bilgi sayfası: Referans elektrot çeşitlerini ve teknik bilgilerini tanıtır. *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Referans Elektrotlar";
+}
+
+<div class="header-placeholder" style="height: 100px;"></div>
+
+<section class="page-section section-padding">
+    <div class="container">
+        <div class="section-title">
+            <h2 data-lang="prod-ref-title">Referans Elektrot</h2>
+        </div>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                 <!-- Gallery for Reference Electrode -->
+                 <div class="row g-2">
+                     <div class="col-4">
+                        <img src="/ürünlerimiz/re1.png" class="img-fluid rounded shadow-sm" alt="Referans Elektrot 1" style="width: 100%; height: 200px; object-fit: cover;">
+                     </div>
+                     <div class="col-4">
+                        <img src="/ürünlerimiz/re2.png" class="img-fluid rounded shadow-sm" alt="Referans Elektrot 2" style="width: 100%; height: 200px; object-fit: cover;">
+                     </div>
+                     <div class="col-4">
+                        <img src="/ürünlerimiz/re3.png" class="img-fluid rounded shadow-sm" alt="Referans Elektrot 3" style="width: 100%; height: 200px; object-fit: cover;">
+                     </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h3 data-lang="prod-ref-desc">Hareketli Tip (Cu/CuSO4)</h3>
+                <p class="lead mt-3" data-lang="prod-ref-long">Doğalgaz, petrol ve su boru hatlarında potansiyel ölçümü için kullanılan, yüksek hassasiyetli Cu/CuSO4 referans elektrotudur. Sağlam gövde yapısı ve uzun ömürlü kullanım sunar.</p>
+                <ul class="list-unstyled mt-3">
+                    <li><i class="fas fa-check text-primary"></i> Yüksek stabilite</li>
+                    <li><i class="fas fa-check text-primary"></i> Kolay taşınabilir</li>
+                    <li><i class="fas fa-check text-primary"></i> Dayanıklı ABS plastik gövde</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
